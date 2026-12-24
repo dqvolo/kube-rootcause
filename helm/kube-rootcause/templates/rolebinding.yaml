@@ -25,20 +25,20 @@ case, {{ .Release.Namespace }} (the namespace you deploy the chart into).
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: {{ include "k8s-copilot.fullname" . }}
+  name: {{ include "kube-rootcause.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "k8s-copilot.labels" . | nindent 4 }}
+    {{- include "kube-rootcause.labels" . | nindent 4 }}
 roleRef:
   # roleRef: the Role (or ClusterRole) being granted.
   # apiGroup must be exactly this string for RBAC resources.
   apiGroup: rbac.authorization.k8s.io
   kind: Role                                      # namespace-scoped
-  name: {{ include "k8s-copilot.fullname" . }}   # must match the Role name above
+  name: {{ include "kube-rootcause.fullname" . }}   # must match the Role name above
 subjects:
   # Who receives the permissions: our copilot's ServiceAccount.
   - kind: ServiceAccount
-    name: {{ include "k8s-copilot.serviceAccountName" . }}
+    name: {{ include "kube-rootcause.serviceAccountName" . }}
     namespace: {{ .Release.Namespace }}
     # The namespace here tells K8s WHERE the ServiceAccount lives.
     # For RoleBinding, the SA and the binding must be in the same namespace.

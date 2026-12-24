@@ -1,11 +1,11 @@
 """
-cli/app.py — The rich terminal interface for k8s-copilot.
+cli/app.py — The rich terminal interface for kube-rootcause.
 
 HOW TO RUN:
   python -m cli.app investigate --namespace prod --pod-name payments-api-7f8b9 --alert "CrashLoopBackOff"
   
   Or after pip install -e . (editable install, see pyproject.toml):
-  k8s-copilot investigate --namespace prod --pod-name payments-api-7f8b9 --alert "CrashLoopBackOff"
+  kube-rootcause investigate --namespace prod --pod-name payments-api-7f8b9 --alert "CrashLoopBackOff"
 
 CONCEPT: TYPER
   Typer is a CLI framework built on top of Python type hints.
@@ -58,9 +58,9 @@ from langgraph.types import Command
 # ── App and Console setup ────────────────────────────────────────────────────
 
 # typer.Typer() creates the CLI application.
-# The name shown in --help is "k8s-copilot".
+# The name shown in --help is "kube-rootcause".
 app = typer.Typer(
-    name="k8s-copilot",
+    name="kube-rootcause",
     help="[COPILOT] Agentic Kubernetes investigation assistant.",
     no_args_is_help=True,  # shows --help if no arguments given
 )
@@ -112,7 +112,7 @@ def investigate(
     # ── Header ────────────────────────────────────────────────────────────────
     console.print()
     console.print(Panel(
-        f"[bold cyan]K8s Copilot -- Investigation[/bold cyan]\n"
+        f"[bold cyan]Kube RootCause -- Investigation[/bold cyan]\n"
         f"[dim]Pod:[/dim] [yellow]{pod_name}[/yellow]   "
         f"[dim]Namespace:[/dim] [yellow]{namespace}[/yellow]\n"
         f"[dim]Alert:[/dim] {alert}",

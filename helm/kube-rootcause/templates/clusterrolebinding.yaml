@@ -12,17 +12,17 @@ Key difference from RoleBinding:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: {{ include "k8s-copilot.fullname" . }}
+  name: {{ include "kube-rootcause.fullname" . }}
   # No namespace: ClusterRoleBinding is cluster-scoped
   labels:
-    {{- include "k8s-copilot.labels" . | nindent 4 }}
+    {{- include "kube-rootcause.labels" . | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole                               # note: ClusterRole, not Role
-  name: {{ include "k8s-copilot.fullname" . }}
+  name: {{ include "kube-rootcause.fullname" . }}
 subjects:
   - kind: ServiceAccount
-    name: {{ include "k8s-copilot.serviceAccountName" . }}
+    name: {{ include "kube-rootcause.serviceAccountName" . }}
     namespace: {{ .Release.Namespace }}
     # Even in a ClusterRoleBinding, the ServiceAccount's namespace is required —
     # it tells Kubernetes WHERE to find the ServiceAccount object.

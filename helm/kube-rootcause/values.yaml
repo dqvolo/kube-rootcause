@@ -1,5 +1,5 @@
 # ════════════════════════════════════════════════════════════════════════════
-# values.yaml — Default configuration values for the k8s-copilot chart
+# values.yaml — Default configuration values for the kube-rootcause chart
 # ════════════════════════════════════════════════════════════════════════════
 #
 # CONCEPT: VALUES IN HELM
@@ -8,13 +8,13 @@
 # configurable aspect of the deployment is defined here with sensible defaults.
 #
 # Users override values at deploy time WITHOUT editing this file:
-#   helm install k8s-copilot ./helm/k8s-copilot \
+#   helm install kube-rootcause ./helm/kube-rootcause \
 #     --set rbac.clusterWide=true \
 #     --set ingress.enabled=true \
 #     --set ingress.hostname=copilot.example.com
 #
 # Or via a custom values file (preferred for many overrides):
-#   helm install k8s-copilot ./helm/k8s-copilot -f my-prod-values.yaml
+#   helm install kube-rootcause ./helm/kube-rootcause -f my-prod-values.yaml
 #
 # WHAT MAKES A GOOD values.yaml:
 #   1. Sensible, safe defaults (nothing breaks out of the box)
@@ -41,8 +41,8 @@ replicaCount: 1
 # ── Container image ──────────────────────────────────────────────────────────
 image:
   # The Docker image to deploy. Built and pushed by the CI/CD pipeline.
-  # For local testing you can use: docker.io/library/k8s-copilot (if built locally)
-  repository: ghcr.io/mishradwaterlaw/k8s-copilot
+  # For local testing you can use: docker.io/library/kube-rootcause (if built locally)
+  repository: ghcr.io/dqvolo/kube-rootcause
 
   # Image pull policy:
   #   Always      → always pull from registry, even if tag exists locally (good for :latest)
@@ -67,15 +67,15 @@ image:
 # Instead, create the Secret OUT-OF-BAND before helm install:
 #
 #   kubectl create namespace copilot-system
-#   kubectl create secret generic k8s-copilot-secrets \
+#   kubectl create secret generic kube-rootcause-secrets \
 #     --from-literal=GOOGLE_API_KEY=your_actual_key_here \
 #     -n copilot-system
 #
 # Then deploy the chart:
-#   helm install k8s-copilot ./helm/k8s-copilot -n copilot-system
+#   helm install kube-rootcause ./helm/kube-rootcause -n copilot-system
 #
 # The chart references this Secret by name — the key never touches Helm.
-existingSecret: "k8s-copilot-secrets"
+existingSecret: "kube-rootcause-secrets"
 # The key inside the Secret that holds the Gemini API key
 googleApiKeySecretKey: "GOOGLE_API_KEY"
 
@@ -164,7 +164,7 @@ ingress:
   # TLS: set enabled=true and provide a cert (or use cert-manager)
   tls:
     enabled: false
-    secretName: "k8s-copilot-tls"
+    secretName: "kube-rootcause-tls"
   # Extra annotations (e.g. for cert-manager, AWS ALB, etc.)
   annotations: {}
 

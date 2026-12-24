@@ -40,7 +40,7 @@ def sample_alertmanager_payload():
         "version": "4",
         "groupKey": "test-group",
         "status": "firing",
-        "receiver": "k8s-copilot-webhook",
+        "receiver": "kube-rootcause-webhook",
         "alerts": [
             {
                 "status": "firing",

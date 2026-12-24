@@ -16,7 +16,7 @@ from metrics import (
 from ingestion import webhook_router
 
 app = FastAPI(
-    title="K8s Copilot",
+    title="Kube RootCause",
     description="Agentic Kubernetes investigation assistant with human-in-the-loop review.",
     version="2.0.0",
 )

@@ -1,5 +1,5 @@
 # ════════════════════════════════════════════════════════════════════════════
-# docker-compose.yml — Local development environment for k8s-copilot
+# docker-compose.yml — Local development environment for kube-rootcause
 # ════════════════════════════════════════════════════════════════════════════
 #
 # CONCEPT: DOCKER COMPOSE
@@ -28,7 +28,7 @@ services:
                           # Omitting this would build all stages and use the last one.
                           # Being explicit is clearer.
 
-    container_name: k8s-copilot-api
+    container_name: kube-rootcause-api
 
     ports:
       - "8000:8000"
@@ -79,7 +79,7 @@ services:
 # ── Named Volumes ─────────────────────────────────────────────────────────────
 # Named volumes are managed by Docker (stored in /var/lib/docker/volumes/).
 # They persist across docker-compose down/up cycles.
-# To delete a volume: docker volume rm k8s-copilot_copilot_data
+# To delete a volume: docker volume rm kube-rootcause_copilot_data
 volumes:
   copilot_data:
     # No extra config — use Docker's default local driver.

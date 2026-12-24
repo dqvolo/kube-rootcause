@@ -22,10 +22,10 @@ Pod restart = database wiped = all paused investigations lost.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ include "k8s-copilot.fullname" . }}-data
+  name: {{ include "kube-rootcause.fullname" . }}-data
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "k8s-copilot.labels" . | nindent 4 }}
+    {{- include "kube-rootcause.labels" . | nindent 4 }}
 spec:
   accessModes:
     - {{ .Values.persistence.accessMode }}

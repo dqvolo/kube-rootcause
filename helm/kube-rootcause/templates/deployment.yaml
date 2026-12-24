@@ -8,7 +8,7 @@ You tell it "run 1 replica of this container spec" and it:
   - Creates and manages Pods to meet the desired replica count
   - Replaces Pods that crash (self-healing)
   - Performs rolling updates when you change the image (zero-downtime deploys)
-  - Keeps revision history so you can roll back with: helm rollback k8s-copilot 1
+  - Keeps revision history so you can roll back with: helm rollback kube-rootcause 1
 
 A Deployment does NOT run the container directly — it creates a ReplicaSet,
 which creates Pods. The chain: Deployment → ReplicaSet → Pod → Container.
@@ -26,10 +26,10 @@ REPLICA COUNT NOTE:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "k8s-copilot.fullname" . }}
+  name: {{ include "kube-rootcause.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "k8s-copilot.labels" . | nindent 4 }}
+    {{- include "kube-rootcause.labels" . | nindent 4 }}
 spec:
   # !! READ BEFORE CHANGING !!
   # replicaCount MUST stay at 1 while using SQLite (SqliteSaver checkpointer).
@@ -43,7 +43,7 @@ spec:
     # MUST match spec.template.metadata.labels below.
     # MUST NOT change after first deploy (Kubernetes rejects it — see _helpers.tpl).
     matchLabels:
-      {{- include "k8s-copilot.selectorLabels" . | nindent 6 }}
+      {{- include "kube-rootcause.selectorLabels" . | nindent 6 }}
 
   strategy:
     # RollingUpdate: default. Brings up new Pods before removing old ones.
@@ -60,8 +60,8 @@ spec:
     # Pod template — describes each Pod the Deployment creates
     metadata:
       labels:
-        {{- include "k8s-copilot.selectorLabels" . | nindent 8 }}
-        {{- include "k8s-copilot.labels" . | nindent 8 }}
+        {{- include "kube-rootcause.selectorLabels" . | nindent 8 }}
+        {{- include "kube-rootcause.labels" . | nindent 8 }}
       annotations:
         # This annotation causes the Deployment to roll (restart) when the
         # ConfigMap changes. Without it, config changes require a manual restart.
@@ -72,7 +72,7 @@ spec:
 
     spec:
       # The ServiceAccount gives this Pod its Kubernetes identity (for RBAC).
-      serviceAccountName: {{ include "k8s-copilot.serviceAccountName" . }}
+      serviceAccountName: {{ include "kube-rootcause.serviceAccountName" . }}
 
       # Security context for the Pod (applies to all containers in the Pod).
       securityContext:
@@ -109,7 +109,7 @@ spec:
           # Load ALL keys from the ConfigMap as environment variables
           envFrom:
             - configMapRef:
-                name: {{ include "k8s-copilot.fullname" . }}-config
+                name: {{ include "kube-rootcause.fullname" . }}-config
 
           # Load the API key from the pre-created Secret (existingSecret pattern)
           env:
@@ -168,7 +168,7 @@ spec:
         {{- if .Values.persistence.enabled }}
         - name: data
           persistentVolumeClaim:
-            claimName: {{ include "k8s-copilot.fullname" . }}-data
+            claimName: {{ include "kube-rootcause.fullname" . }}-data
         {{- end }}
         - name: tmp
           emptyDir:

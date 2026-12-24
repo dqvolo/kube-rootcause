@@ -14,7 +14,7 @@
 #   - Manual `kubectl apply -f` for every file, in the right order
 #
 # With Helm:
-#   helm install k8s-copilot ./helm/k8s-copilot \
+#   helm install kube-rootcause ./helm/kube-rootcause \
 #     --namespace copilot-system \
 #     --create-namespace
 #   → applies all manifests in the right order, with values substituted
@@ -34,7 +34,7 @@
 apiVersion: v2          # Helm chart API version. v2 = Helm 3 (current). v1 = Helm 2 (legacy, EOL).
                         # Always use v2 for new charts.
 
-name: k8s-copilot       # The chart name. Used in resource name generation via helpers.
+name: kube-rootcause       # The chart name. Used in resource name generation via helpers.
 
 description: >
   Agentic Kubernetes investigation assistant. Uses LangGraph multi-agent
@@ -71,7 +71,7 @@ keywords:
   - devops
   - observability
 
-home: https://github.com/mishradwaterlaw/k8s-copilot
+home: https://github.com/dqvolo/kube-rootcause
 
 maintainers:
   - name: mishradwaterlaw

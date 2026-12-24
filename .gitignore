@@ -64,8 +64,8 @@ coverage.xml
 Thumbs.db
 
 # ── Helm Build Artifacts ─────────────────────────────────────────────────────
-helm/k8s-copilot/charts/
-helm/k8s-copilot/Chart.lock
+helm/kube-rootcause/charts/
+helm/kube-rootcause/Chart.lock
 *.tgz
 
 src/rca_data/

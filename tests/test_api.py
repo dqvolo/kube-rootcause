@@ -37,7 +37,7 @@ class TestApiEndpoints:
     def test_prometheus_metrics_endpoint(self, client):
         """
         Prometheus scraper endpoint must return 200 OK and text format with our custom metrics.
-        Verifies that k8s_copilot_* metrics are exposed properly.
+        Verifies that kube_rootcause_* metrics are exposed properly.
         """
         response = client.get("/metrics")
         assert response.status_code == 200
@@ -45,7 +45,7 @@ class TestApiEndpoints:
         text = response.text
 
         # Verify our custom metrics are registered and exposed
-        assert "k8s_copilot_investigations_total" in text
-        assert "k8s_copilot_investigation_duration_seconds" in text
-        assert "k8s_copilot_synthesis_confidence_score" in text
-        assert "k8s_copilot_investigation_iterations_total" in text
+        assert "kube_rootcause_investigations_total" in text
+        assert "kube_rootcause_investigation_duration_seconds" in text
+        assert "kube_rootcause_synthesis_confidence_score" in text
+        assert "kube_rootcause_investigation_iterations_total" in text

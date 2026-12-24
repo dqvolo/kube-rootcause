@@ -1,5 +1,5 @@
 """
-config.py — Central configuration for k8s-copilot.
+config.py — Central configuration for kube-rootcause.
 
 WHY THIS FILE EXISTS:
   Before, settings were scattered — the LLM was instantiated in nodes.py,
@@ -104,5 +104,5 @@ CONFIDENCE_THRESHOLD: float = float(os.getenv("CONFIDENCE_THRESHOLD", "0.75"))
 # to https://smith.langchain.com without requiring manual code decorators.
 LANGSMITH_TRACING: bool = os.getenv("LANGCHAIN_TRACING_V2", "false").lower() in ("true", "1")
 LANGSMITH_API_KEY: str | None = os.getenv("LANGCHAIN_API_KEY", None)
-LANGSMITH_PROJECT: str = os.getenv("LANGCHAIN_PROJECT", "k8s-copilot")
+LANGSMITH_PROJECT: str = os.getenv("LANGCHAIN_PROJECT", "kube-rootcause")
 

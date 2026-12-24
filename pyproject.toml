@@ -18,7 +18,7 @@
 #   → Entry points let you create CLI commands (the [scripts] table below).
 #
 # After: pip install -e .
-#   You can run: k8s-copilot investigate ...
+#   You can run: kube-rootcause investigate ...
 #   Without specifying: python -m cli.app investigate ...
 #   The -e flag means "editable install" — changes to your source files
 #   are reflected immediately without reinstalling.
@@ -32,7 +32,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "k8s-copilot"
+name = "kube-rootcause"
 version = "2.0.0"
 description = "Agentic Kubernetes investigation assistant with LangGraph multi-agent orchestration"
 readme = "README.md"
@@ -59,7 +59,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Optional dependency groups — install with: pip install k8s-copilot[kube]
+# Optional dependency groups — install with: pip install kube-rootcause[kube]
 # This is the standard pattern for optional features.
 kube = [
     "kubernetes>=28.0.0",   # Real K8s API provider
@@ -72,10 +72,10 @@ dev = [
 
 [project.scripts]
 # This is the KEY part for CLI tools.
-# "k8s-copilot" → the command you type in the terminal
+# "kube-rootcause" → the command you type in the terminal
 # "cli.app:app"  → cli/app.py, the `app` object (the typer app)
-# After `pip install -e .`, typing `k8s-copilot` in your terminal runs the typer CLI.
-k8s-copilot = "cli.app:app"
+# After `pip install -e .`, typing `kube-rootcause` in your terminal runs the typer CLI.
+kube-rootcause = "cli.app:app"
 
 [tool.hatch.build.targets.wheel]
 # Tell hatch where the source code is (src/ directory layout).

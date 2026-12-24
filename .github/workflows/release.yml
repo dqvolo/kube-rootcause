@@ -9,7 +9,7 @@
 #   2. Authenticates to GitHub Container Registry (GHCR) using GITHUB_TOKEN
 #   3. Builds the production multi-stage Docker image
 #   4. Tags the image with both the semantic version (`:v2.0.0`) and `:latest`
-#   5. Pushes the immutable container artifact to `ghcr.io/mishradwaterlaw/k8s-copilot`
+#   5. Pushes the immutable container artifact to `ghcr.io/dqvolo/kube-rootcause`
 #
 # INTERVIEW TALKING POINT:
 #   "I set up automated releases to GHCR triggered on git tags. The pipeline uses
@@ -63,7 +63,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/mishradwaterlaw/k8s-copilot
+          images: ghcr.io/dqvolo/kube-rootcause
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}

@@ -41,10 +41,10 @@ This means the copilot can NEVER modify or destroy cluster resources.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: {{ include "k8s-copilot.fullname" . }}
+  name: {{ include "kube-rootcause.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "k8s-copilot.labels" . | nindent 4 }}
+    {{- include "kube-rootcause.labels" . | nindent 4 }}
 rules:
   # ── Core API group (apiGroup: "") ─────────────────────────────────────────
   - apiGroups: [""]

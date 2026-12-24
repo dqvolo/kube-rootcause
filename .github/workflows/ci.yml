@@ -83,20 +83,20 @@ jobs:
 
       - name: Helm Lint (Default: Namespace-Scoped RBAC)
         run: |
-          helm lint helm/k8s-copilot
+          helm lint helm/kube-rootcause
 
       - name: Helm Template Verification (Validate Rendered Manifests)
         run: |
           # Render templates to make sure all Go template expressions evaluate cleanly
-          helm template k8s-copilot ./helm/k8s-copilot \
-            --set existingSecret=k8s-copilot-secrets \
+          helm template kube-rootcause ./helm/kube-rootcause \
+            --set existingSecret=kube-rootcause-secrets \
             --namespace copilot-system
 
       - name: Helm Template Verification (Cluster-Wide RBAC Opt-In)
         run: |
           # Verify the cluster-wide branch of templates compiles without errors
-          helm template k8s-copilot ./helm/k8s-copilot \
-            --set existingSecret=k8s-copilot-secrets \
+          helm template kube-rootcause ./helm/kube-rootcause \
+            --set existingSecret=kube-rootcause-secrets \
             --set rbac.clusterWide=true \
             --namespace copilot-system
 
@@ -122,6 +122,6 @@ jobs:
           context: .
           file: ./Dockerfile
           push: false # Do not push on PR/CI (only validate that it builds successfully)
-          tags: ghcr.io/mishradwaterlaw/k8s-copilot:ci-test
+          tags: ghcr.io/dqvolo/kube-rootcause:ci-test
           cache-from: type=gha
           cache-to: type=gha,mode=max

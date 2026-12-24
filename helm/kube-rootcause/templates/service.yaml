@@ -12,7 +12,7 @@ times they've restarted.
 
 When this Service is created, Kubernetes also creates a DNS record:
   <service-name>.<namespace>.svc.cluster.local
-  e.g. k8s-copilot.copilot-system.svc.cluster.local:8000
+  e.g. kube-rootcause.copilot-system.svc.cluster.local:8000
 
 Other Pods in the cluster reach the API via this DNS name.
 
@@ -26,10 +26,10 @@ SERVICE TYPES:
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "k8s-copilot.fullname" . }}
+  name: {{ include "kube-rootcause.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "k8s-copilot.labels" . | nindent 4 }}
+    {{- include "kube-rootcause.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -46,4 +46,4 @@ spec:
     # selector: which Pods to route traffic to.
     # Must match the Pod labels set in the Deployment template.
     # selectorLabels produces: app.kubernetes.io/name + app.kubernetes.io/instance
-    {{- include "k8s-copilot.selectorLabels" . | nindent 4 }}
+    {{- include "kube-rootcause.selectorLabels" . | nindent 4 }}

@@ -148,7 +148,8 @@ Respond in EXACTLY this format — no other text:
 CONFIDENCE: <a number between 0.0 and 1.0>
 ROOT_CAUSE: <one sentence best-guess hypothesis, grounded ONLY in the findings above>"""
 
-    response = llm.invoke(prompt).text.strip()
+    reply = llm.invoke(prompt)
+    response = (getattr(reply, "text", None) or reply.content).strip()
 
     confidence = 0.0
     root_cause = "Unable to determine root cause."

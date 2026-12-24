@@ -1,5 +1,5 @@
 # ════════════════════════════════════════════════════════════════════════════
-# Dockerfile — Multi-stage build for k8s-copilot
+# Dockerfile — Multi-stage build for kube-rootcause
 # ════════════════════════════════════════════════════════════════════════════
 #
 # CONCEPT: MULTI-STAGE BUILDS

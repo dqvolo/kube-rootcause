@@ -25,10 +25,10 @@ individually with env: [{name: X, valueFrom: {configMapKeyRef: ...}}].
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ include "k8s-copilot.fullname" . }}-config
+  name: {{ include "kube-rootcause.fullname" . }}-config
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "k8s-copilot.labels" . | nindent 4 }}
+    {{- include "kube-rootcause.labels" . | nindent 4 }}
 data:
   # All values here become environment variables inside the container.
   # Keys are case-sensitive — must match what config.py reads with os.getenv().

@@ -103,6 +103,7 @@ def investigator(name, focus, tools):
     def node(state):
         fast = ChatGroq(model="openai/gpt-oss-120b", temperature=0) if os.getenv("GROQ_API_KEY") else llm.get_llm()
         model = fast.bind_tools(tools)
+        print(name, "investigator uses", type(fast).__name__)
         msgs = [HumanMessage(f"You investigate a data pipeline anomaly, focusing on {focus}. "
                              f"Call tools to gather evidence.\nSignal: {state['signal']}\n{state['feedback']}")]
         found = []

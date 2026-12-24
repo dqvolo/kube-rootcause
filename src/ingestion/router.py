@@ -32,7 +32,7 @@ from ingestion.dedup import deduplicator
 from graph import build_graph
 from metrics import INVESTIGATIONS_TOTAL, SYNTHESIS_CONFIDENCE, INVESTIGATION_ITERATIONS
 
-logger = logging.getLogger("k8s-copilot.ingestion")
+logger = logging.getLogger("kube-rootcause.ingestion")
 
 router = APIRouter(prefix="/webhook", tags=["Alert Ingestion Webhooks"])
 

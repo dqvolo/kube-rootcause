@@ -23,10 +23,10 @@ WHEN TO USE THIS:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: {{ include "k8s-copilot.fullname" . }}
+  name: {{ include "kube-rootcause.fullname" . }}
   # Note: NO namespace field. ClusterRole is cluster-scoped, not namespaced.
   labels:
-    {{- include "k8s-copilot.labels" . | nindent 4 }}
+    {{- include "kube-rootcause.labels" . | nindent 4 }}
 rules:
   - apiGroups: [""]
     resources:
