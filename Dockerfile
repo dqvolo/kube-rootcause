@@ -87,7 +87,9 @@ USER appuser
 # This is where checkpoints.db will be created.
 # In Kubernetes, you'd mount a PersistentVolumeClaim here so the file
 # survives pod restarts.
-RUN mkdir -p /app/data
+USER root
+RUN mkdir -p /app/data && chown appuser /app/data
+USER appuser
 
 WORKDIR /app/src
 
