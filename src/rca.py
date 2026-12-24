@@ -5,6 +5,8 @@
 import json, operator, random, sqlite3, sys
 from pathlib import Path
 from typing import Annotated, TypedDict
+import os
+from langchain_groq import ChatGroq
 
 from langchain_core.messages import HumanMessage, ToolMessage
 from langchain_core.tools import tool
@@ -99,7 +101,8 @@ class State(TypedDict):
 
 def investigator(name, focus, tools):
     def node(state):
-        model = llm.get_llm().bind_tools(tools)
+        fast = ChatGroq(model="openai/gpt-oss-120b", temperature=0) if os.getenv("GROQ_API_KEY") else llm.get_llm()
+        model = fast.bind_tools(tools)
         msgs = [HumanMessage(f"You investigate a data pipeline anomaly, focusing on {focus}. "
                              f"Call tools to gather evidence.\nSignal: {state['signal']}\n{state['feedback']}")]
         found = []
