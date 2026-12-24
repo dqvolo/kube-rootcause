@@ -1,19 +1,20 @@
 
-import uuid
 import time
+import uuid
+
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
 from langgraph.types import Command
+from pydantic import BaseModel
 
 from graph import build_graph
+from ingestion import webhook_router
 from metrics import (
-    INVESTIGATIONS_TOTAL,
     INVESTIGATION_DURATION_SECONDS,
-    SYNTHESIS_CONFIDENCE,
     INVESTIGATION_ITERATIONS,
+    INVESTIGATIONS_TOTAL,
+    SYNTHESIS_CONFIDENCE,
     metrics_endpoint_response,
 )
-from ingestion import webhook_router
 
 app = FastAPI(
     title="Kube RootCause",
@@ -77,9 +78,9 @@ def investigate(req: InvestigateRequest):
     try:
         # invoke() runs the graph synchronously until it hits an interrupt() or reaches END
         graph.invoke(initial_state, config=config)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         INVESTIGATIONS_TOTAL.labels(status="failed").inc()
-        raise HTTPException(status_code=500, detail=f"Investigation failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Investigation failed: {e!s}")
 
     elapsed = time.time() - start_time
     INVESTIGATION_DURATION_SECONDS.observe(elapsed)
@@ -135,9 +136,9 @@ def resume(thread_id: str, req: ResumeRequest):
     try:
         final_state = graph.invoke(Command(resume=req.decision), config=config)
         INVESTIGATIONS_TOTAL.labels(status="completed").inc()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         INVESTIGATIONS_TOTAL.labels(status="failed").inc()
-        raise HTTPException(status_code=500, detail=f"Failed to resume investigation: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to resume investigation: {e!s}")
 
     return {
         "thread_id": thread_id,

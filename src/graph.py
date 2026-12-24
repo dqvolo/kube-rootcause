@@ -42,13 +42,13 @@ CONCEPT: check_same_thread=False
 """
 
 import sqlite3
-from langgraph.graph import StateGraph, START, END
-from langgraph.checkpoint.sqlite import SqliteSaver
-from langgraph.types import Command
 
-from state import InvestigationState
-from nodes import call_deploy_investigator, call_log_investigator, synthesize, human_review
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.graph import END, START, StateGraph
+
 import config
+from nodes import call_deploy_investigator, call_log_investigator, human_review, synthesize
+from state import InvestigationState
 
 
 def route_after_synthesize(state: InvestigationState) -> str | list[str]:

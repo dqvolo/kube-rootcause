@@ -21,6 +21,7 @@ ENVIRONMENT VARIABLES (set in .env or docker-compose.yml):
 """
 
 import os
+
 from dotenv import load_dotenv
 
 # load_dotenv() reads a .env file in the current directory and injects its

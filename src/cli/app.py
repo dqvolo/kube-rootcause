@@ -36,24 +36,22 @@ CONCEPT: STREAMING vs. INVOKE
   live feedback instead of a blank terminal for 30 seconds.
 """
 
-import uuid
 import sys
+import uuid
+
 # Add the src directory to sys.path so Python can find graph, nodes, etc.
 # This is needed when running as `python -m cli.app` from the src/ directory.
 sys.path.insert(0, ".")
 
 import typer
+from langgraph.types import Command
+from rich import box
 from rich.console import Console
 from rich.panel import Panel
-from rich.table import Table
-from rich import box
 from rich.prompt import Prompt
-from rich.spinner import Spinner
-from rich.live import Live
-from rich.text import Text
+from rich.table import Table
 
 from graph import build_graph
-from langgraph.types import Command
 
 # ── App and Console setup ────────────────────────────────────────────────────
 
@@ -141,7 +139,7 @@ def investigate(
     def _stream_execution(payload):
         """Helper to stream graph execution and print node completion indicators."""
         for event in graph.stream(payload, config=run_config, stream_mode="updates"):
-            for node_name, _ in event.items():
+            for node_name in event:
                 display_name = NODE_DISPLAY.get(node_name, node_name)
                 if node_name != "__interrupt__":
                     console.print(f"  {display_name} [green]✓[/green]")

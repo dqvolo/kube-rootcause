@@ -84,7 +84,7 @@ class TestMakeTools:
     def test_get_related_pod_status_valid_pod(self, tools):
         tool = next(t for t in tools if t.name == "get_related_pod_status")
         from fixtures.cluster_data import OTHER_PODS
-        valid_pod_id = list(OTHER_PODS.keys())[0]
+        valid_pod_id = next(iter(OTHER_PODS.keys()))
         result = tool.invoke({"pod_id": valid_pod_id})
         assert isinstance(result, str)
         assert valid_pod_id in result

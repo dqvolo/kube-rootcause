@@ -1,9 +1,11 @@
 """Read-only root cause agent for a real kind/minikube cluster.  Run: python cluster.py"""
-import json, re, subprocess
+import json
+import re
+import subprocess
 
 from langchain_core.tools import tool
 from langgraph.checkpoint.memory import MemorySaver
-from langgraph.graph import StateGraph, START, END
+from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command
 
 import rca
@@ -11,7 +13,7 @@ import rca
 
 def kubectl(*args):
     assert args[0] in ("get", "describe", "logs"), "read-only"
-    p = subprocess.run(["kubectl", *args, "--request-timeout=20s"], capture_output=True,
+    p = subprocess.run(["kubectl", *args, "--request-timeout=20s"], capture_output=True,  # noqa: PLW1510
                        text=True, encoding="utf-8", errors="replace")
     return (p.stdout or p.stderr)[-4000:]
 

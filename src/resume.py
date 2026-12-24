@@ -9,8 +9,9 @@ Run: python resume.py
 with Ctrl+C instead of answering the prompt)
 """
 
-from graph import build_graph
 from langgraph.types import Command
+
+from graph import build_graph
 
 graph = build_graph()  # rebuilds the graph structure fresh — this is fine,
                         # graph STRUCTURE isn't what needed to survive, only

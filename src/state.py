@@ -13,7 +13,7 @@ HUMAN-STEERING EXTENSIONS:
 """
 
 import operator
-from typing import TypedDict, Annotated
+from typing import Annotated, TypedDict
 
 
 class InvestigationState(TypedDict):

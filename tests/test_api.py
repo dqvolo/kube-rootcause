@@ -15,6 +15,7 @@ This makes API endpoint tests fast (<100ms) and fully deterministic.
 
 import pytest
 from fastapi.testclient import TestClient
+
 from main import app
 
 

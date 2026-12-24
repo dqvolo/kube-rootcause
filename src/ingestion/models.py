@@ -22,10 +22,10 @@ INTERVIEW TALKING POINT:
   This enforces a clean boundary and allows adding new alert sources without changing the core graph."
 """
 
-from typing import Optional, Dict, Any, List
-from pydantic import BaseModel, Field
 import hashlib
 import time
+
+from pydantic import BaseModel, Field
 
 
 class AlertEvent(BaseModel):
@@ -49,11 +49,11 @@ class AlertEvent(BaseModel):
         ...,
         description="The specific pod name targeted by the alert."
     )
-    container_name: Optional[str] = Field(
+    container_name: str | None = Field(
         default=None,
         description="Specific container or init-container name if specified in alert labels."
     )
-    node_name: Optional[str] = Field(
+    node_name: str | None = Field(
         default=None,
         description="Kubernetes node name hosting the pod if present in labels."
     )
@@ -65,7 +65,7 @@ class AlertEvent(BaseModel):
         ...,
         description="Human-readable alert summary or description."
     )
-    raw_labels: Dict[str, str] = Field(
+    raw_labels: dict[str, str] = Field(
         default_factory=dict,
         description="Original key-value labels attached to the alert."
     )
@@ -88,12 +88,12 @@ class AlertEvent(BaseModel):
 class AlertmanagerAlert(BaseModel):
     """Single alert object within an Alertmanager webhook notification."""
     status: str  # "firing" or "resolved"
-    labels: Dict[str, str]
-    annotations: Dict[str, str] = Field(default_factory=dict)
-    startsAt: Optional[str] = None
-    endsAt: Optional[str] = None
-    generatorURL: Optional[str] = None
-    fingerprint: Optional[str] = None
+    labels: dict[str, str]
+    annotations: dict[str, str] = Field(default_factory=dict)
+    startsAt: str | None = None
+    endsAt: str | None = None
+    generatorURL: str | None = None
+    fingerprint: str | None = None
 
 
 class AlertmanagerWebhookPayload(BaseModel):
@@ -102,17 +102,17 @@ class AlertmanagerWebhookPayload(BaseModel):
     See: https://prometheus.io/docs/alerting/latest/configuration/#webhook_config
     """
     version: str = "4"
-    groupKey: Optional[str] = None
+    groupKey: str | None = None
     truncatedAlerts: int = 0
     status: str  # "firing" or "resolved"
     receiver: str
-    groupLabels: Dict[str, str] = Field(default_factory=dict)
-    commonLabels: Dict[str, str] = Field(default_factory=dict)
-    commonAnnotations: Dict[str, str] = Field(default_factory=dict)
-    externalURL: Optional[str] = None
-    alerts: List[AlertmanagerAlert]
+    groupLabels: dict[str, str] = Field(default_factory=dict)
+    commonLabels: dict[str, str] = Field(default_factory=dict)
+    commonAnnotations: dict[str, str] = Field(default_factory=dict)
+    externalURL: str | None = None
+    alerts: list[AlertmanagerAlert]
 
-    def to_normalized_events(self) -> List[AlertEvent]:
+    def to_normalized_events(self) -> list[AlertEvent]:
         """
         Parses all 'firing' alerts in the payload into normalized AlertEvent objects.
         Filters out 'resolved' alerts.
@@ -173,11 +173,11 @@ class GenericAlertPayload(BaseModel):
     alert_name: str
     namespace: str = "default"
     pod_name: str
-    container_name: Optional[str] = None
-    node_name: Optional[str] = None
+    container_name: str | None = None
+    node_name: str | None = None
     severity: str = "warning"
     summary: str
-    fingerprint: Optional[str] = None
+    fingerprint: str | None = None
 
     def to_normalized_event(self) -> AlertEvent:
         if self.fingerprint:

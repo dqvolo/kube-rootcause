@@ -13,11 +13,11 @@ WHAT WE'RE TESTING:
     3. Decision "<guidance text>" -> sets human_feedback and feedback_action="reinvestigate"
 """
 
-import pytest
 from langgraph.graph import END
-from graph import route_after_synthesize, route_after_human_review
-from nodes import human_review
+
 import config
+from graph import route_after_human_review, route_after_synthesize
+from nodes import human_review
 
 
 class TestGraphRouting:
@@ -94,9 +94,9 @@ class TestStateReducers:
         Verify that LangGraph uses operator.add to merge concurrent updates
         to 'findings' from the parallel investigator nodes without an InvalidUpdateError.
         """
-        import operator
+        from langgraph.graph import END, START, StateGraph
+
         from state import InvestigationState
-        from langgraph.graph import StateGraph, START, END
 
         # Build a minimal 2-node parallel fan-out test graph
         builder = StateGraph(InvestigationState)

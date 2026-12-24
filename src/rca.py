@@ -2,17 +2,21 @@
   python rca.py run [rename|nulls]   # load a batch, optionally with a fault
   python rca.py investigate          # detect, diagnose, ask a human
 """
-import json, operator, random, sqlite3, sys
+import json
+import operator
+import os
+import random
+import sqlite3
+import sys
 from pathlib import Path
 from typing import Annotated, TypedDict
-import os
-from langchain_groq import ChatGroq
 
 from langchain_core.messages import HumanMessage, ToolMessage
 from langchain_core.tools import tool
+from langchain_groq import ChatGroq
 from langgraph.checkpoint.memory import MemorySaver
-from langgraph.graph import StateGraph, START, END
-from langgraph.types import interrupt, Command
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
 
 import llm
 

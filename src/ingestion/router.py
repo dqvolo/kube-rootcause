@@ -21,16 +21,16 @@ The background worker runs the supervisor graph to completion (or pause at `huma
 State is durably saved in SQLite (`SqliteSaver`).
 """
 
-import uuid
 import logging
-from typing import List, Dict, Any
+import uuid
+
 from fastapi import APIRouter, BackgroundTasks, status
 from fastapi.responses import JSONResponse
 
-from ingestion.models import AlertmanagerWebhookPayload, GenericAlertPayload, AlertEvent
-from ingestion.dedup import deduplicator
 from graph import build_graph
-from metrics import INVESTIGATIONS_TOTAL, SYNTHESIS_CONFIDENCE, INVESTIGATION_ITERATIONS
+from ingestion.dedup import deduplicator
+from ingestion.models import AlertEvent, AlertmanagerWebhookPayload, GenericAlertPayload
+from metrics import INVESTIGATION_ITERATIONS, INVESTIGATIONS_TOTAL, SYNTHESIS_CONFIDENCE
 
 logger = logging.getLogger("kube-rootcause.ingestion")
 
@@ -79,7 +79,7 @@ def _run_background_investigation(event: AlertEvent, thread_id: str) -> None:
 
     except Exception as e:
         INVESTIGATIONS_TOTAL.labels(status="failed").inc()
-        logger.error(f"Background investigation {thread_id} failed: {str(e)}", exc_info=True)
+        logger.error(f"Background investigation {thread_id} failed: {e!s}", exc_info=True)  # noqa: G201
 
 
 @router.post("/alertmanager", status_code=status.HTTP_202_ACCEPTED)
@@ -93,7 +93,7 @@ def alertmanager_webhook(payload: AlertmanagerWebhookPayload, background_tasks: 
       - Deduplicates by alert fingerprint
       - Returns 202 Accepted immediately and runs investigations in background
     """
-    events: List[AlertEvent] = payload.to_normalized_events()
+    events: list[AlertEvent] = payload.to_normalized_events()
 
     if not events:
         return JSONResponse(

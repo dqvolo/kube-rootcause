@@ -27,16 +27,15 @@ CONCEPT: WHY SUBGRAPHS?
     - No reuse — the deploy checker is tied to this specific investigation flow
 """
 
-from typing import TypedDict, Annotated
+from typing import Annotated, TypedDict
 
-from langgraph.graph import StateGraph, START, END
+from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode, tools_condition
 
-from providers.base import KubeDataProvider
-from tools import make_tools, make_deploy_tools
 from llm import get_llm
-
+from providers.base import KubeDataProvider
+from tools import make_deploy_tools, make_tools
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # DEPLOY INVESTIGATOR SUBGRAPH

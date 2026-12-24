@@ -29,8 +29,9 @@ Any fixture defined here is available to ALL test files in the same
 directory and subdirectories — no imports needed.
 """
 
-import sys
 import os
+import sys
+
 import pytest
 
 # ── Make src/ importable ─────────────────────────────────────────────────────

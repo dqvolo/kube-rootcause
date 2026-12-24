@@ -8,7 +8,9 @@ Supports multi-container and init-container log extraction, pod status breakdown
 node health condition queries, and container resource limits.
 """
 
-from kubernetes import client, config as kube_config
+from kubernetes import client
+from kubernetes import config as kube_config
+
 from providers.base import KubeDataProvider
 
 
@@ -65,7 +67,7 @@ class KubeAPIProvider(KubeDataProvider):
 
             logs = self.core_v1.read_namespaced_pod_log(**kwargs)
             return logs or f"No log output found for container '{container_name or 'primary'}'."
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return f"Could not fetch logs for {pod_name} (container: {container_name}): {e}"
 
     def get_recent_deployments(self, namespace: str) -> str:
@@ -97,7 +99,7 @@ class KubeAPIProvider(KubeDataProvider):
         """
         try:
             pod = self.core_v1.read_namespaced_pod(name=pod_name, namespace=namespace)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return f"Could not fetch pod {pod_name}: {e}"
 
         phase = pod.status.phase or "Unknown"
@@ -175,7 +177,7 @@ class KubeAPIProvider(KubeDataProvider):
         """Queries the Kubernetes API for the health conditions of the node."""
         try:
             node = self.core_v1.read_node_status(name=node_name)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return f"Could not fetch node '{node_name}': {e}"
 
         conditions = []
@@ -196,7 +198,7 @@ class KubeAPIProvider(KubeDataProvider):
         """Fetches resource requests and limits for all containers in the pod."""
         try:
             pod = self.core_v1.read_namespaced_pod(name=pod_name, namespace=namespace)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return f"Could not fetch resource limits for pod '{pod_name}': {e}"
 
         lines = [f"Resource Spec for Pod {pod_name}:"]

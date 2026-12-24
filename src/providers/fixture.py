@@ -7,14 +7,13 @@ This class implements the KubeDataProvider interface using deterministic fixture
 Provides multi-container breakdowns, init-container logs, node conditions, and resource limit queries.
 """
 
-from providers.base import KubeDataProvider
 from fixtures.cluster_data import (
+    APP_LOGS,
+    OTHER_PODS,
     POD_EVENTS,
     RECENT_DEPLOYS,
-    APP_LOGS,
-    SOURCES,
-    OTHER_PODS,
 )
+from providers.base import KubeDataProvider
 
 # Simulated Node Conditions
 FIXTURE_NODE_CONDITIONS = """

@@ -7,8 +7,8 @@ WHAT WE'RE TESTING:
   - Factory function (get_provider) handles valid & invalid DATA_PROVIDER settings
 """
 
+
 import pytest
-import os
 
 
 class TestFixtureProvider:
@@ -72,6 +72,7 @@ class TestProviderFactory:
         monkeypatch.setenv("DATA_PROVIDER", "fixture")
 
         import importlib
+
         import config
         importlib.reload(config)
 
@@ -85,6 +86,7 @@ class TestProviderFactory:
         monkeypatch.setenv("DATA_PROVIDER", "nonexistent_provider")
 
         import importlib
+
         import config
         importlib.reload(config)
 

@@ -17,8 +17,10 @@ INTERVIEW TALKING POINT:
   The harness evaluates root-cause semantic match, evidence grounding, and confidence calibration."
 """
 
+from typing import NamedTuple
+
 import pytest
-from typing import NamedTuple, List
+
 from nodes import synthesize
 
 
@@ -29,12 +31,12 @@ class IncidentEvalScenario(NamedTuple):
     pod_name: str
     deploy_finding: str
     log_finding: str
-    expected_root_cause_keywords: List[str]
+    expected_root_cause_keywords: list[str]
     minimum_expected_confidence: float
 
 
 # ── Benchmark Evaluation Dataset ─────────────────────────────────────────────
-EVAL_SCENARIOS: List[IncidentEvalScenario] = [
+EVAL_SCENARIOS: list[IncidentEvalScenario] = [
     IncidentEvalScenario(
         id="INC-01-bad-db-deploy",
         alert="Pod payments-api-7f8b9 in namespace prod is CrashLoopBackOff",

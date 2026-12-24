@@ -24,9 +24,8 @@ INTERVIEW TALKING POINT:
   exhaustion when Alertmanager retries aggressively during high-frequency pod crash events."
 """
 
-import time
 import threading
-from typing import Dict, Optional, Tuple
+import time
 
 
 class AlertDeduplicator:
@@ -41,10 +40,10 @@ class AlertDeduplicator:
     def __init__(self, ttl_seconds: int = 300):
         self.ttl_seconds = ttl_seconds
         # Mapping: fingerprint -> (timestamp_added, thread_id)
-        self._cache: Dict[str, Tuple[float, str]] = {}
+        self._cache: dict[str, tuple[float, str]] = {}
         self._lock = threading.Lock()
 
-    def check_and_register(self, fingerprint: str, thread_id: str) -> Tuple[bool, str]:
+    def check_and_register(self, fingerprint: str, thread_id: str) -> tuple[bool, str]:
         """
         Atomically checks if a fingerprint is currently active.
         

@@ -16,12 +16,14 @@ WHAT WE'RE TESTING:
      - Background task is queued properly
 """
 
-import pytest
 import time
+
+import pytest
 from fastapi.testclient import TestClient
-from main import app
-from ingestion.models import AlertmanagerWebhookPayload, GenericAlertPayload, AlertEvent
+
 from ingestion.dedup import AlertDeduplicator
+from ingestion.models import AlertEvent, AlertmanagerWebhookPayload, GenericAlertPayload
+from main import app
 
 
 @pytest.fixture

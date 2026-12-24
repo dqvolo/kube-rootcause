@@ -81,7 +81,7 @@ jobs:
         with:
           version: v3.14.0
 
-      - name: Helm Lint (Default: Namespace-Scoped RBAC)
+      - name: "Helm Lint (Default: Namespace-Scoped RBAC)"
         run: |
           helm lint helm/kube-rootcause
 

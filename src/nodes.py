@@ -26,9 +26,9 @@ IMPORTANT PATTERN — STATE AS THE COMMUNICATION CHANNEL:
 """
 
 from langgraph.types import interrupt
-from state import InvestigationState
+
 from llm import get_llm
-import config
+from state import InvestigationState
 
 
 def call_deploy_investigator(state: InvestigationState) -> dict:
@@ -46,8 +46,8 @@ def call_deploy_investigator(state: InvestigationState) -> dict:
     The supervisor doesn't know or care what happens INSIDE the subgraph.
     That's the entire point of composition.
     """
-    from subgraphs import build_deploy_subgraph
     from providers import get_provider
+    from subgraphs import build_deploy_subgraph
     # Local imports here (not top-level) to avoid circular imports.
     # nodes.py ← imports ← subgraphs.py (which imports tools.py, providers/).
     # If we imported at the top level, Python's import system could get
@@ -75,9 +75,10 @@ def call_log_investigator(state: InvestigationState) -> dict:
     """
     SUPERVISOR NODE: Delegate to the Log Investigator subgraph.
     """
-    from subgraphs import build_log_subgraph
+    from langchain_core.messages import HumanMessage, SystemMessage
+
     from providers import get_provider
-    from langchain_core.messages import SystemMessage, HumanMessage
+    from subgraphs import build_log_subgraph
 
     provider = get_provider()
     subgraph = build_log_subgraph(
