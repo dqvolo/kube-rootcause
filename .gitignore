@@ -67,3 +67,5 @@ Thumbs.db
 helm/k8s-copilot/charts/
 helm/k8s-copilot/Chart.lock
 *.tgz
+
+src/rca_data/
