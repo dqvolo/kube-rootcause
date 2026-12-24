@@ -1,0 +1,85 @@
+{
+ "id": "sql_error",
+ "failure_class": "sql_transformation_error",
+ "title": "SQL or transformation error",
+ "description": "The transformation code itself is wrong (typo, bad reference, invalid syntax) independent of upstream contract changes.",
+ "signatures": [
+  {
+   "regex": "(?i)syntax error[^\\n]{0,80}",
+   "weight": 0.3
+  },
+  {
+   "regex": "(?i)unrecognized name:?\\s*[`'\"]?(?P<col>\\w+)",
+   "weight": 0.2
+  },
+  {
+   "regex": "(?i)no such (?:table|column):?\\s*(?P<col>\\w+)",
+   "weight": 0.2
+  },
+  {
+   "regex": "(?i)(?:invalid|bad) (?:sql|query)",
+   "weight": 0.25
+  }
+ ],
+ "statement": "The transformation in <<origin>> contains an invalid reference or syntax (<<col>>)",
+ "root_cause_template": "The SQL/transformation in <<origin>> references \"<<col>>\" which exists in neither the current schema nor an upstream change; change <<change_id>> touched the transformation. ",
+ "verify": [
+  {
+   "foreach": "upstream_tables",
+   "requires": [
+    "col"
+   ],
+   "tool": "get_schema",
+   "id": "schema_still_has_col",
+   "supports": [
+    {
+     "weight": 0.15,
+     "note": "schema unchanged",
+     "regex": "removed columns: none;"
+    }
+   ],
+   "refutes": [
+    {
+     "weight": 0.6,
+     "note": "column was removed upstream: schema change explains the SQL error",
+     "regex": "removed columns:[^;]*\\b<<col>>\\b"
+    }
+   ],
+   "reason": "If the column was removed upstream this is a schema change, not a SQL defect",
+   "args": {
+    "component": "<<table>>"
+   }
+  },
+  {
+   "args": {
+    "hours": 48,
+    "component": "<<origin>>"
+   },
+   "reason": "Was the transformation itself edited recently?",
+   "supports": [
+    {
+     "weight": 0.4,
+     "note": "transformation changed recently",
+     "regex": "\\[(?:commit|deploy)\\]"
+    }
+   ],
+   "id": "own_changes",
+   "tool": "get_recent_changes"
+  }
+ ],
+ "remediation": {
+  "action": "Fix or revert the faulty transformation change",
+  "rollback": [
+   "Re-apply the reverted commit"
+  ],
+  "strategy": "revert_change",
+  "risks": [
+   "Reverting may drop other edits bundled in the same commit"
+  ],
+  "impact": "Pipeline resumes on next run.",
+  "validation": [
+   "Dry-run the query",
+   "Re-run the pipeline and compare outputs to the prior day"
+  ]
+ }
+}

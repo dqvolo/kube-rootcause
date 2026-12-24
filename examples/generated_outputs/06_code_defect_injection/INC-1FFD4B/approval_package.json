@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "package_id": "PKG-INC-1FFD4B",
+  "incident_id": "INC-1FFD4B",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "executed": false,
+  "execution_notice": "No change has been executed. Even after approval, k8s-copilot does not apply remediation; a human operator applies it through the normal change process.",
+  "diagnosis_summary": {
+    "summary": "INC-1FFD4B: Framework or application-code defect at transform-daily-revenue; severity P2; confidence 0.95 (high). ZeroDivisionError: float division by zero",
+    "verdict": "incident",
+    "failure_class": "application_code_defect",
+    "severity": "P2",
+    "severity_justification": "P2 (score 12/20): highest criticality 5/5 at transform-daily-revenue; 1 downstream dependency impacted; no SLA breach observed; disruption ongoing for ~65 min.",
+    "root_cause": "A code change (Simplify avg_item_price helper in transform/revenue.py) introduced a defect in transform/revenue.py that raises an unhandled exception in transform-daily-revenue.",
+    "root_cause_component": "transform-daily-revenue",
+    "root_cause_change": "CHG-206",
+    "confidence": 0.95,
+    "confidence_label": "high",
+    "affected_components": [
+      "transform-daily-revenue",
+      "mart.daily_revenue"
+    ],
+    "supporting_evidence_ids": [
+      "E1",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E14",
+      "E15",
+      "E37"
+    ],
+    "missing_evidence": [],
+    "agent_recommended_decision": "approve"
+  },
+  "remediation": {
+    "action": "Revert (or hot-fix) the commit that introduced the defect",
+    "strategy": "revert_change",
+    "target_components": [
+      "transform-daily-revenue",
+      "transform-daily-revenue"
+    ],
+    "justification": "A code change (Simplify avg_item_price helper in transform/revenue.py) introduced a defect in transform/revenue.py that raises an unhandled exception in transform-daily-revenue. Supported by evidence E1, E6, E7, E8, E9, E14, E15, E37. This is the smallest change that removes the cause rather than the symptom.",
+    "proposed_changes": [
+      {
+        "kind": "code_patch",
+        "target": "transform/revenue.py",
+        "description": "Revert commit CHG-206 (Simplify avg_item_price helper in transform/revenue.py). Equivalent: `git revert CHG-206` (to be run by a human, not by k8s-copilot)",
+        "diff": "--- a/transform/revenue.py\n+++ b/transform/revenue.py\n@@ -4,3 +4,3 @@\n def avg_item_price(order):\n     # average price per item for an order\n+    return order.total / order.item_count if order.item_count else 0.0\n-    return order.total / order.item_count\n",
+        "applied": false
+      }
+    ],
+    "risks": [
+      "Reverting removes any legitimate changes in the same commit",
+      "Reverting CHG-206 also reverts its stated intent: Simplify avg_item_price helper in transform/revenue.py"
+    ],
+    "impact_if_applied": "Pipeline resumes on next run.",
+    "validation": [
+      "Run unit tests including the zero/edge-case input",
+      "Re-run the failed job on the failing input window"
+    ],
+    "rollback": [
+      "Re-apply the reverted commit with the guard added"
+    ],
+    "executed": false,
+    "notice": "PROPOSED ONLY - NOT EXECUTED. k8s-copilot is read-only and never applies changes."
+  },
+  "allowed_decisions": [
+    "approve",
+    "reject",
+    "request_further_investigation"
+  ],
+  "decision": null
+}

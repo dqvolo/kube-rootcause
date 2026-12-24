@@ -1,0 +1,29 @@
+2026-12-23T22:18:00Z INFO  heartbeat ok (warehouse)
+2026-12-23T22:36:00Z INFO  heartbeat ok (warehouse)
+2026-12-23T22:59:00Z INFO  heartbeat ok (warehouse)
+2026-12-23T23:14:00Z INFO  heartbeat ok (warehouse)
+2026-12-23T23:31:00Z INFO  heartbeat ok (warehouse)
+2026-12-23T23:54:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T00:01:00Z WARN  maintenance window announced for next week
+2026-12-24T00:13:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T00:34:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T00:58:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T01:14:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T01:34:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T01:54:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T02:17:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T02:32:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T02:51:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T03:15:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T03:34:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T03:54:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T04:16:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T04:36:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T04:51:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T04:52:00Z ERROR 503 Service Unavailable: backendError in us-central1
+2026-12-24T05:10:00Z ERROR 503 Service Unavailable: backendError in us-central1
+2026-12-24T05:12:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T05:30:00Z ERROR 503 Service Unavailable: backendError in us-central1
+2026-12-24T05:34:00Z INFO  heartbeat ok (warehouse)
+2026-12-24T05:48:00Z ERROR 503 Service Unavailable: backendError in us-central1
+2026-12-24T05:57:00Z INFO  heartbeat ok (warehouse)

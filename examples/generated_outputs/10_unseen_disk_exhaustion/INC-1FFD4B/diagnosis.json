@@ -1,0 +1,917 @@
+{
+  "schema_version": "1.0",
+  "incident_id": "INC-1FFD4B",
+  "summary": "INC-1FFD4B: Generic investigation strategy (no specialised playbook matched) at ingest-orders; severity P2; confidence 0.24 (low). Spill write failed: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42' (x4, first ",
+  "initial_signals": [
+    {
+      "id": "A1",
+      "ts": "2026-12-24T05:25:00Z",
+      "title": "ingest-orders failing during local spill write",
+      "description": "Worker reports No space left on device while spilling shuffle partitions.",
+      "component": "ingest-orders",
+      "severity_hint": "critical",
+      "source": "cloud-monitoring",
+      "labels": {}
+    }
+  ],
+  "duplicate_alerts_suppressed": [],
+  "verdict": "inconclusive",
+  "failure_class": "unclassified",
+  "severity": {
+    "level": "P2",
+    "score": 13,
+    "factors": {
+      "max_component_criticality": "4/5 (ingest-orders) -> +8",
+      "affected_downstream_dependencies": "1 (raw.orders) -> +1",
+      "sla_violations": "1 (raw.orders) -> +3",
+      "disruption_duration_minutes": "60 -> +1",
+      "business_impact": [
+        "ingest-orders: Fresh order data for finance",
+        "raw.orders: Source of truth for orders"
+      ]
+    },
+    "justification": "P2 (score 13/20): highest criticality 4/5 at ingest-orders; 1 downstream dependency impacted; SLA breached on raw.orders; disruption ongoing for ~60 min."
+  },
+  "affected_components": [
+    "ingest-orders",
+    "raw.orders"
+  ],
+  "investigation_activities": [
+    "Ingested 1 alert(s) (0 duplicate suppressed); seed components: ingest-orders",
+    "Traced upstream dependencies (4) and downstream consumers (5)",
+    "Failure frontier (earliest/most-upstream abnormal component): ingest-orders",
+    "Verified H1 (unclassified) via get_recent_changes: Generic: look for a change at the origin",
+    "Verified H1 (unclassified) via get_metrics: Generic: correlate with resource/behaviour metrics",
+    "Verified H1 (unclassified) via get_config: Generic: inspect effective configuration",
+    "Widened investigation (72h change look-back, origin config, provider status) because confidence was low"
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "tool": "alert_intake",
+      "args": {
+        "alert_id": "A1"
+      },
+      "kind": "alert",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T05:25:00Z",
+      "text": "ALERT A1 [critical] ingest-orders failing during local spill write. Worker reports No space left on device while spilling shuffle partitions.",
+      "source_ref": "alert:A1",
+      "facts": {
+        "alert_id": "A1",
+        "duplicate": false
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E2",
+      "tool": "get_topology",
+      "args": {
+        "component": "ingest-orders"
+      },
+      "kind": "topology",
+      "component": "ingest-orders",
+      "ts": null,
+      "text": "ingest-orders (pipeline, criticality 4/5, SLA 30 min, owner data-platform). Upstream: orders-topic, warehouse, orders-api, mobile-app. Downstream: raw.orders, transform-daily-revenue, mart.daily_revenue, revenue-dashboard, finance-report. Business role: Fresh order data for finance",
+      "source_ref": "topology.json",
+      "facts": {
+        "upstream": [
+          "orders-topic",
+          "warehouse",
+          "orders-api",
+          "mobile-app"
+        ],
+        "downstream": [
+          "raw.orders",
+          "transform-daily-revenue",
+          "mart.daily_revenue",
+          "revenue-dashboard",
+          "finance-report"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E3",
+      "tool": "get_recent_changes",
+      "args": {
+        "hours": 24
+      },
+      "kind": "change",
+      "component": "revenue-dashboard",
+      "ts": "2026-12-23T22:20:00Z",
+      "text": "CHG-1001 [config] revenue-dashboard at 2026-12-23T22:20:00Z by a***@shopstream.io: dashboard auto-refresh interval changed (refresh_interval_min: 15 -> 10).",
+      "source_ref": "changes.json",
+      "facts": {
+        "id": "CHG-1001",
+        "ts": "2026-12-23T22:20:00Z",
+        "component": "revenue-dashboard",
+        "type": "config",
+        "author": "a***@shopstream.io",
+        "summary": "dashboard auto-refresh interval changed",
+        "field": "refresh_interval_min",
+        "before": 15,
+        "after": 10
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E4",
+      "tool": "get_recent_changes",
+      "args": {
+        "hours": 24
+      },
+      "kind": "change",
+      "component": "orders-api",
+      "ts": "2026-12-24T01:00:00Z",
+      "text": "CHG-1002 [deploy] orders-api at 2026-12-24T01:00:00Z by d***@shopstream.io: orders-api v2.3.9: log formatting tweak. files: api/logging.py.",
+      "source_ref": "changes.json",
+      "facts": {
+        "id": "CHG-1002",
+        "ts": "2026-12-24T01:00:00Z",
+        "component": "orders-api",
+        "type": "deploy",
+        "author": "d***@shopstream.io",
+        "summary": "orders-api v2.3.9: log formatting tweak",
+        "files": [
+          "api/logging.py"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E5",
+      "tool": "get_recent_changes",
+      "args": {
+        "hours": 24
+      },
+      "kind": "change",
+      "component": "finance-report",
+      "ts": "2026-12-24T02:40:00Z",
+      "text": "CHG-1003 [config] finance-report at 2026-12-24T02:40:00Z by f***@shopstream.io: added a recipient to the finance report mailing list (recipients_group: finance-leadership -> finance-leadership).",
+      "source_ref": "changes.json",
+      "facts": {
+        "id": "CHG-1003",
+        "ts": "2026-12-24T02:40:00Z",
+        "component": "finance-report",
+        "type": "config",
+        "author": "f***@shopstream.io",
+        "summary": "added a recipient to the finance report mailing list",
+        "field": "recipients_group",
+        "before": "finance-leadership",
+        "after": "finance-leadership"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E6",
+      "tool": "get_run_history",
+      "args": {
+        "component": "ingest-orders",
+        "limit": 12
+      },
+      "kind": "run",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T05:20:00Z",
+      "text": "run ingest-12240520 FAILED at 2026-12-24T05:20:00Z: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42'",
+      "source_ref": "runs/ingest-orders.json",
+      "facts": {
+        "status": "FAILED",
+        "run_id": "ingest-12240520"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E7",
+      "tool": "get_run_history",
+      "args": {
+        "component": "ingest-orders",
+        "limit": 12
+      },
+      "kind": "run",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T05:30:00Z",
+      "text": "run ingest-12240530 FAILED at 2026-12-24T05:30:00Z: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42'",
+      "source_ref": "runs/ingest-orders.json",
+      "facts": {
+        "status": "FAILED",
+        "run_id": "ingest-12240530"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E8",
+      "tool": "get_run_history",
+      "args": {
+        "component": "ingest-orders",
+        "limit": 12
+      },
+      "kind": "run",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T05:40:00Z",
+      "text": "run ingest-12240540 FAILED at 2026-12-24T05:40:00Z: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42'",
+      "source_ref": "runs/ingest-orders.json",
+      "facts": {
+        "status": "FAILED",
+        "run_id": "ingest-12240540"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E9",
+      "tool": "get_run_history",
+      "args": {
+        "component": "ingest-orders",
+        "limit": 12
+      },
+      "kind": "run",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T05:50:00Z",
+      "text": "run ingest-12240550 FAILED at 2026-12-24T05:50:00Z: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42'",
+      "source_ref": "runs/ingest-orders.json",
+      "facts": {
+        "status": "FAILED",
+        "run_id": "ingest-12240550"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E10",
+      "tool": "get_run_history",
+      "args": {
+        "component": "ingest-orders",
+        "limit": 12
+      },
+      "kind": "run",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T05:50:00Z",
+      "text": "ingest-orders: 6 of last 12 runs not successful; last success: 2026-12-24T04:55:00Z",
+      "source_ref": "runs/ingest-orders.json",
+      "facts": {
+        "failed": 6,
+        "total": 12,
+        "last_success": "2026-12-24T04:55:00Z",
+        "latest_status": "FAILED"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E11",
+      "tool": "get_metrics",
+      "args": {
+        "component": "ingest-orders"
+      },
+      "kind": "metric",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T05:00:00Z",
+      "text": "metric disk_usage_pct on ingest-orders: baseline 34.9%, peak 99.0%, latest 99.0%; anomalous (up) from 2026-12-24T05:00:00Z; STILL ABNORMAL at latest sample",
+      "source_ref": "metrics/ingest-orders.json#disk_usage_pct",
+      "facts": {
+        "metric": "disk_usage_pct",
+        "baseline": 34.9,
+        "last": 99.0,
+        "peak": 99.0,
+        "anomalous": true,
+        "anomaly_start": "2026-12-24T05:00:00Z",
+        "recovered": false,
+        "direction": "up"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E12",
+      "tool": "get_metrics",
+      "args": {
+        "component": "ingest-orders"
+      },
+      "kind": "metric",
+      "component": "ingest-orders",
+      "ts": null,
+      "text": "no anomalies in metrics of ingest-orders: latency_p95_s, memory_usage_mb, restart_count, records_ingested",
+      "source_ref": "metrics/ingest-orders.json",
+      "facts": {
+        "normal": [
+          "latency_p95_s",
+          "memory_usage_mb",
+          "restart_count",
+          "records_ingested"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E13",
+      "tool": "search_logs",
+      "args": {
+        "component": "ingest-orders",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "ingest-orders",
+      "ts": "2026-12-23T22:49:00Z",
+      "text": "2026-12-23T22:49:00Z WARN ingest-orders: checkpoint took 4.1s",
+      "source_ref": "logs/ingest-orders.log:3",
+      "facts": {
+        "count": 1,
+        "first_ts": "2026-12-23T22:49:00Z",
+        "last_ts": "2026-12-23T22:49:00Z",
+        "level": "WARN",
+        "line": 3
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E14",
+      "tool": "search_logs",
+      "args": {
+        "component": "ingest-orders",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T03:54:00Z",
+      "text": "2026-12-24T03:54:00Z WARN ingest-orders: GC pause 0.9s",
+      "source_ref": "logs/ingest-orders.log:20",
+      "facts": {
+        "count": 1,
+        "first_ts": "2026-12-24T03:54:00Z",
+        "last_ts": "2026-12-24T03:54:00Z",
+        "level": "WARN",
+        "line": 20
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E15",
+      "tool": "search_logs",
+      "args": {
+        "component": "ingest-orders",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T05:02:00Z",
+      "text": "2026-12-24T05:02:00Z ERROR ingest-orders: Spill write failed: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42' (x4, first 2026-12-24T05:02:00Z, last 2026-12-24T05:50:00Z)",
+      "source_ref": "logs/ingest-orders.log:24",
+      "facts": {
+        "count": 4,
+        "first_ts": "2026-12-24T05:02:00Z",
+        "last_ts": "2026-12-24T05:50:00Z",
+        "level": "ERROR",
+        "line": 24
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E16",
+      "tool": "get_metrics",
+      "args": {
+        "component": "orders-topic"
+      },
+      "kind": "metric",
+      "component": "orders-topic",
+      "ts": null,
+      "text": "no anomalies in metrics of orders-topic: backlog_messages",
+      "source_ref": "metrics/orders-topic.json",
+      "facts": {
+        "normal": [
+          "backlog_messages"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E17",
+      "tool": "search_logs",
+      "args": {
+        "component": "orders-topic",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "orders-topic",
+      "ts": null,
+      "text": "No ERROR/WARN log lines for orders-topic in the last 8h",
+      "source_ref": "logs/orders-topic.log",
+      "facts": {
+        "empty": true
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E18",
+      "tool": "get_metrics",
+      "args": {
+        "component": "warehouse"
+      },
+      "kind": "metric",
+      "component": "warehouse",
+      "ts": null,
+      "text": "no anomalies in metrics of warehouse: error_rate_pct, query_latency_p95_s",
+      "source_ref": "metrics/warehouse.json",
+      "facts": {
+        "normal": [
+          "error_rate_pct",
+          "query_latency_p95_s"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E19",
+      "tool": "search_logs",
+      "args": {
+        "component": "warehouse",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "warehouse",
+      "ts": "2026-12-24T05:21:00Z",
+      "text": "2026-12-24T05:21:00Z WARN warehouse: maintenance window announced for next week",
+      "source_ref": "logs/warehouse.log:19",
+      "facts": {
+        "count": 1,
+        "first_ts": "2026-12-24T05:21:00Z",
+        "last_ts": "2026-12-24T05:21:00Z",
+        "level": "WARN",
+        "line": 19
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E20",
+      "tool": "get_metrics",
+      "args": {
+        "component": "orders-api"
+      },
+      "kind": "metric",
+      "component": "orders-api",
+      "ts": null,
+      "text": "no anomalies in metrics of orders-api: request_rate, error_rate_pct",
+      "source_ref": "metrics/orders-api.json",
+      "facts": {
+        "normal": [
+          "request_rate",
+          "error_rate_pct"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E21",
+      "tool": "search_logs",
+      "args": {
+        "component": "orders-api",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "orders-api",
+      "ts": "2026-12-24T01:39:00Z",
+      "text": "2026-12-24T01:39:00Z WARN orders-api: slow response 1.4s from metadata service (retry ok)",
+      "source_ref": "logs/orders-api.log:9",
+      "facts": {
+        "count": 1,
+        "first_ts": "2026-12-24T01:39:00Z",
+        "last_ts": "2026-12-24T01:39:00Z",
+        "level": "WARN",
+        "line": 9
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E22",
+      "tool": "search_logs",
+      "args": {
+        "component": "orders-api",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "orders-api",
+      "ts": "2026-12-24T04:47:00Z",
+      "text": "2026-12-24T04:47:00Z WARN orders-api: deprecated header X-Legacy-Client used by a caller",
+      "source_ref": "logs/orders-api.log:16",
+      "facts": {
+        "count": 1,
+        "first_ts": "2026-12-24T04:47:00Z",
+        "last_ts": "2026-12-24T04:47:00Z",
+        "level": "WARN",
+        "line": 16
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E23",
+      "tool": "get_metrics",
+      "args": {
+        "component": "mobile-app"
+      },
+      "kind": "metric",
+      "component": "mobile-app",
+      "ts": null,
+      "text": "no anomalies in metrics of mobile-app: crash_free_pct",
+      "source_ref": "metrics/mobile-app.json",
+      "facts": {
+        "normal": [
+          "crash_free_pct"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E24",
+      "tool": "get_metrics",
+      "args": {
+        "component": "raw.orders"
+      },
+      "kind": "metric",
+      "component": "raw.orders",
+      "ts": "2026-12-24T05:10:00Z",
+      "text": "metric freshness_minutes on raw.orders: baseline 9.7min, peak 100.2min, latest 100.2min; anomalous (up) from 2026-12-24T05:10:00Z; STILL ABNORMAL at latest sample",
+      "source_ref": "metrics/raw.orders.json#freshness_minutes",
+      "facts": {
+        "metric": "freshness_minutes",
+        "baseline": 9.7,
+        "last": 100.2,
+        "peak": 100.2,
+        "anomalous": true,
+        "anomaly_start": "2026-12-24T05:10:00Z",
+        "recovered": false,
+        "direction": "up"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E25",
+      "tool": "get_metrics",
+      "args": {
+        "component": "raw.orders"
+      },
+      "kind": "metric",
+      "component": "raw.orders",
+      "ts": "2026-12-24T06:00:00Z",
+      "text": "SLA VIOLATION: freshness_minutes on raw.orders is 100.2 min, SLA is 60 min",
+      "source_ref": "metrics/raw.orders.json#freshness_minutes",
+      "facts": {
+        "metric": "freshness_minutes",
+        "sla_breached": true,
+        "last": 100.2,
+        "sla": 60
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E26",
+      "tool": "get_metrics",
+      "args": {
+        "component": "raw.orders"
+      },
+      "kind": "metric",
+      "component": "raw.orders",
+      "ts": null,
+      "text": "no anomalies in metrics of raw.orders: null_ratio_currency",
+      "source_ref": "metrics/raw.orders.json",
+      "facts": {
+        "normal": [
+          "null_ratio_currency"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E27",
+      "tool": "get_metrics",
+      "args": {
+        "component": "transform-daily-revenue"
+      },
+      "kind": "metric",
+      "component": "transform-daily-revenue",
+      "ts": null,
+      "text": "no anomalies in metrics of transform-daily-revenue: duration_s",
+      "source_ref": "metrics/transform-daily-revenue.json",
+      "facts": {
+        "normal": [
+          "duration_s"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E28",
+      "tool": "get_metrics",
+      "args": {
+        "component": "mart.daily_revenue"
+      },
+      "kind": "metric",
+      "component": "mart.daily_revenue",
+      "ts": null,
+      "text": "no anomalies in metrics of mart.daily_revenue: freshness_minutes",
+      "source_ref": "metrics/mart.daily_revenue.json",
+      "facts": {
+        "normal": [
+          "freshness_minutes"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E29",
+      "tool": "get_metrics",
+      "args": {
+        "component": "revenue-dashboard"
+      },
+      "kind": "metric",
+      "component": "revenue-dashboard",
+      "ts": null,
+      "text": "no anomalies in metrics of revenue-dashboard: freshness_minutes, daily_revenue_usd",
+      "source_ref": "metrics/revenue-dashboard.json",
+      "facts": {
+        "normal": [
+          "freshness_minutes",
+          "daily_revenue_usd"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E30",
+      "tool": "get_metrics",
+      "args": {
+        "component": "finance-report"
+      },
+      "kind": "metric",
+      "component": "finance-report",
+      "ts": null,
+      "text": "no anomalies in metrics of finance-report: freshness_minutes",
+      "source_ref": "metrics/finance-report.json",
+      "facts": {
+        "normal": [
+          "freshness_minutes"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E31",
+      "tool": "get_recent_changes",
+      "args": {
+        "hours": 48,
+        "component": "ingest-orders"
+      },
+      "kind": "change",
+      "component": "ingest-orders",
+      "ts": null,
+      "text": "No changes recorded for ingest-orders in the last 48h",
+      "source_ref": "changes.json",
+      "facts": {
+        "empty": true
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E32",
+      "tool": "get_config",
+      "args": {
+        "component": "ingest-orders"
+      },
+      "kind": "config",
+      "component": "ingest-orders",
+      "ts": null,
+      "text": "config of ingest-orders: runtime=dataflow; machine_type=n2-standard-4; memory_limit=4Gi; max_concurrency=8; disk_gb=50; spill_dir=/var/lib/dataflow/spill",
+      "source_ref": "configs/ingest-orders.json",
+      "facts": {
+        "expired_fields": [],
+        "keys": [
+          "disk_gb",
+          "machine_type",
+          "max_concurrency",
+          "memory_limit",
+          "runtime",
+          "spill_dir"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E33",
+      "tool": "get_service_health",
+      "args": {},
+      "kind": "health",
+      "component": null,
+      "ts": null,
+      "text": "No provider/service incidents reported for any service",
+      "source_ref": "service_health.json",
+      "facts": {
+        "empty": true
+      },
+      "suspicious": false
+    }
+  ],
+  "timeline": [
+    {
+      "ts": "2026-12-24T01:00:00Z",
+      "component": "orders-api",
+      "event": "CHG-1002 [deploy] orders-api at 2026-12-24T01:00:00Z by d***@shopstream.io: orders-api v2.3.9: log formatting tweak. files: api/logging.py.",
+      "evidence": [
+        "E4"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:00:00Z",
+      "component": "ingest-orders",
+      "event": "metric disk_usage_pct on ingest-orders: baseline 34.9%, peak 99.0%, latest 99.0%; anomalous (up) from 2026-12-24T05:00:00Z; STILL ABNORMAL at latest sample",
+      "evidence": [
+        "E11"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:02:00Z",
+      "component": "ingest-orders",
+      "event": "2026-12-24T05:02:00Z ERROR ingest-orders: Spill write failed: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42' (x4, first 2026-12-24T05:02:0",
+      "evidence": [
+        "E15"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:10:00Z",
+      "component": "raw.orders",
+      "event": "metric freshness_minutes on raw.orders: baseline 9.7min, peak 100.2min, latest 100.2min; anomalous (up) from 2026-12-24T05:10:00Z; STILL ABNORMAL at latest sample",
+      "evidence": [
+        "E24"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:20:00Z",
+      "component": "ingest-orders",
+      "event": "run ingest-12240520 FAILED at 2026-12-24T05:20:00Z: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42'",
+      "evidence": [
+        "E6"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:25:00Z",
+      "component": "ingest-orders",
+      "event": "ALERT A1 [critical] ingest-orders failing during local spill write. Worker reports No space left on device while spilling shuffle partitions.",
+      "evidence": [
+        "E1"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:30:00Z",
+      "component": "ingest-orders",
+      "event": "run ingest-12240530 FAILED at 2026-12-24T05:30:00Z: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42'",
+      "evidence": [
+        "E7"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:40:00Z",
+      "component": "ingest-orders",
+      "event": "run ingest-12240540 FAILED at 2026-12-24T05:40:00Z: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42'",
+      "evidence": [
+        "E8"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:50:00Z",
+      "component": "ingest-orders",
+      "event": "run ingest-12240550 FAILED at 2026-12-24T05:50:00Z: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42'",
+      "evidence": [
+        "E9"
+      ]
+    },
+    {
+      "ts": "2026-12-24T06:00:00Z",
+      "component": "raw.orders",
+      "event": "SLA VIOLATION: freshness_minutes on raw.orders is 100.2 min, SLA is 60 min",
+      "evidence": [
+        "E25"
+      ]
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "failure_class": "unclassified",
+      "statement": "An unclassified failure at ingest-orders: Spill write failed: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42' (x4, first 2026-12-24T05:02:00Z, last 2026-12-24T05:50:00Z)",
+      "component": "ingest-orders",
+      "source": "generic",
+      "status": "inconclusive",
+      "score": 0.45,
+      "supporting": [
+        "E11"
+      ],
+      "refuting": [],
+      "linked_change": null,
+      "captures": {
+        "first_error": "Spill write failed: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42' (x4, first 2026-12-24T05:02:00Z, last 2026-12-24T05:50:00Z)"
+      },
+      "history": [
+        {
+          "round": 0,
+          "score": 0.45,
+          "status": "inconclusive",
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "upstream_dependencies": [
+    "orders-topic",
+    "warehouse",
+    "orders-api",
+    "mobile-app"
+  ],
+  "downstream_dependencies": [
+    "raw.orders",
+    "transform-daily-revenue",
+    "mart.daily_revenue",
+    "revenue-dashboard",
+    "finance-report"
+  ],
+  "root_cause": "UNCONFIRMED (low confidence): UNCLASSIFIED failure at ingest-orders: first error \"Spill write failed: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42' (x4, first 2026-12-24T05:02:00Z, last 2026-12-24T05:50:00Z)\". The underlying cause is not established by the available evidence.",
+  "root_cause_component": "ingest-orders",
+  "root_cause_change": null,
+  "what_went_wrong": "ingest-orders: Spill write failed: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42' (x4, first 2026-12-24T05:02:00Z, last 2026-12-24T05:50:00Z)",
+  "where_it_failed": "Failure first observed at ingest-orders (pipeline); originating component: ingest-orders",
+  "why_it_failed": "UNCONFIRMED (low confidence): UNCLASSIFIED failure at ingest-orders: first error \"Spill write failed: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42' (x4, first 2026-12-24T05:02:00Z, last 2026-12-24T05:50:00Z)\". The underlying cause is not established by the available evidence.",
+  "how_it_propagated": "Propagation path: ingest-orders -> raw.orders. Downstream impact on: raw.orders.",
+  "causal_chain": [
+    {
+      "from_component": "ingest-orders",
+      "to_component": "raw.orders",
+      "relation": "feeds (failure/staleness propagates downstream)",
+      "evidence": [
+        "E24",
+        "E25"
+      ]
+    }
+  ],
+  "supporting_evidence_ids": [
+    "E11"
+  ],
+  "confidence": 0.24,
+  "confidence_label": "low",
+  "confidence_rationale": [
+    "top hypothesis H1 (unclassified) scored 0.45; runner-up 0.00 (margin 0.45)",
+    "supported by 1 evidence item(s) from 1 independent source type(s): metric",
+    "single evidence source type -> confidence x0.75",
+    "only the generic strategy applies (no failure-class playbook confirmed) -> confidence x0.7"
+  ],
+  "missing_evidence": [],
+  "limitations": [
+    "Diagnosis is limited to evidence retrievable through the read-only tools; nothing was executed or modified.",
+    "Confidence is a heuristic over evidence quality (support/refutation weights, margin, source diversity, missing sources), not a calibrated probability.",
+    "Playbook signatures cover the registered failure classes; other classes fall back to the generic strategy.",
+    "Evidence does not establish the underlying cause; do not treat the root cause as confirmed."
+  ],
+  "assumptions": [
+    "Clocks across components are synchronised (UTC).",
+    "Change records (deploy/config/commit/IAM) are complete for the look-back window."
+  ],
+  "security_findings": [
+    "E3: 1 secret/PII value(s) redacted (email)",
+    "E4: 1 secret/PII value(s) redacted (email)",
+    "E5: 1 secret/PII value(s) redacted (email)"
+  ],
+  "executive_summary": "",
+  "usage": {
+    "investigation_seconds": 0.797,
+    "cpu_seconds": 0.328,
+    "peak_memory_mb": 0.46,
+    "model_invocations": 0,
+    "tool_calls": 21,
+    "tool_calls_denied": 0,
+    "tokens_input": 0,
+    "tokens_output": 0,
+    "external_api_calls": 0,
+    "rounds": 3,
+    "models_used": []
+  }
+}

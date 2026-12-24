@@ -1,0 +1,78 @@
+{
+ "id": "resource_exhaustion",
+ "failure_class": "resource_exhaustion",
+ "title": "Memory/CPU resource exhaustion (infrastructure or configuration)",
+ "description": "A workload is killed or throttled because its resource limit is lower than its demand.",
+ "signatures": [
+  {
+   "regex": "(?i)(?:OOMKilled|out of memory|MemoryError|OutOfMemoryError|exit(?: code)? 137|container killed)",
+   "weight": 0.35
+  }
+ ],
+ "statement": "<<origin>> is being killed because its memory limit is below its working-set demand",
+ "root_cause_template": "<<origin>> is OOM-killed because its memory limit is lower than the workload demand. <<change_fact>>",
+ "verify": [
+  {
+   "args": {
+    "hours": 48,
+    "component": "<<origin>>"
+   },
+   "reason": "Did a config change lower the resource limits?",
+   "supports": [
+    {
+     "weight": 0.5,
+     "note": "resource limit was changed",
+     "regex": "(?i)(?:memory|mem|cpu)[a-z_]*: [^\\n]*->"
+    }
+   ],
+   "id": "limit_changes",
+   "tool": "get_recent_changes"
+  },
+  {
+   "args": {
+    "component": "<<origin>>"
+   },
+   "reason": "Compare memory demand with the limit and restart behaviour",
+   "supports": [
+    {
+     "weight": 0.25,
+     "note": "memory/restart metric anomalous",
+     "regex": "(?i)metric (?:memory|restart)[a-z_]* on"
+    }
+   ],
+   "id": "memory_metrics",
+   "tool": "get_metrics"
+  },
+  {
+   "args": {
+    "component": "<<origin>>"
+   },
+   "reason": "Read the effective limits",
+   "supports": [
+    {
+     "weight": 0.1,
+     "note": "memory limit configured",
+     "regex": "(?i)memory_limit"
+    }
+   ],
+   "id": "current_config",
+   "tool": "get_config"
+  }
+ ],
+ "remediation": {
+  "action": "Restore the previous resource limit (or right-size it from observed demand)",
+  "rollback": [
+   "Re-apply the lower limit"
+  ],
+  "strategy": "revert_change",
+  "risks": [
+   "Higher limit increases cost",
+   "If demand grew organically, reverting alone may not be enough - right-size from p99 usage"
+  ],
+  "impact": "Workload stops crash-looping; backlog drains once running.",
+  "validation": [
+   "Apply in staging and confirm no OOMKilled for a full run",
+   "Watch memory_usage vs limit and restart_count after rollout"
+  ]
+ }
+}

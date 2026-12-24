@@ -1,0 +1,86 @@
+[
+ {
+  "run_id": "transf-12231830",
+  "start": "2026-12-23T18:30:00Z",
+  "end": "2026-12-23T18:35:20Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12231930",
+  "start": "2026-12-23T19:30:00Z",
+  "end": "2026-12-23T19:35:20Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12232030",
+  "start": "2026-12-23T20:30:00Z",
+  "end": "2026-12-23T20:35:20Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12232130",
+  "start": "2026-12-23T21:30:00Z",
+  "end": "2026-12-23T21:35:20Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12232230",
+  "start": "2026-12-23T22:30:00Z",
+  "end": "2026-12-23T22:35:20Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12232330",
+  "start": "2026-12-23T23:30:00Z",
+  "end": "2026-12-23T23:35:20Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240030",
+  "start": "2026-12-24T00:30:00Z",
+  "end": "2026-12-24T00:35:20Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240130",
+  "start": "2026-12-24T01:30:00Z",
+  "end": "2026-12-24T01:35:20Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240230",
+  "start": "2026-12-24T02:30:00Z",
+  "end": "2026-12-24T02:35:20Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240330",
+  "start": "2026-12-24T03:30:00Z",
+  "end": "2026-12-24T03:35:20Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240430",
+  "start": "2026-12-24T04:30:00Z",
+  "end": "2026-12-24T04:35:20Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240530",
+  "start": "2026-12-24T05:30:00Z",
+  "end": "2026-12-24T05:35:20Z",
+  "status": "SUCCEEDED",
+  "error": null
+ }
+]

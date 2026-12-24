@@ -1,0 +1,1071 @@
+{
+  "schema_version": "1.0",
+  "incident_id": "INC-3DCEFA",
+  "summary": "INC-3DCEFA: Memory/CPU resource exhaustion (infrastructure or configuration) at ingest-orders; severity P2; confidence 0.95 (high). Worker terminated: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit (x4, first 202",
+  "initial_signals": [
+    {
+      "id": "A1",
+      "ts": "2026-12-24T05:05:00Z",
+      "title": "ingest-orders crash-looping (OOMKilled)",
+      "description": "Dataflow worker restarts spiked after container OOMKilled events.",
+      "component": "ingest-orders",
+      "severity_hint": "critical",
+      "source": "cloud-monitoring",
+      "labels": {}
+    },
+    {
+      "id": "A2",
+      "ts": "2026-12-24T05:35:00Z",
+      "title": "raw.orders freshness SLA breached",
+      "description": "raw.orders has not received fresh order batches in >60 minutes.",
+      "component": "raw.orders",
+      "severity_hint": "warning",
+      "source": "cloud-monitoring",
+      "labels": {}
+    }
+  ],
+  "duplicate_alerts_suppressed": [],
+  "verdict": "incident",
+  "failure_class": "resource_exhaustion",
+  "severity": {
+    "level": "P2",
+    "score": 13,
+    "factors": {
+      "max_component_criticality": "4/5 (ingest-orders) -> +8",
+      "affected_downstream_dependencies": "1 (raw.orders) -> +1",
+      "sla_violations": "1 (raw.orders) -> +3",
+      "disruption_duration_minutes": "80 -> +1",
+      "business_impact": [
+        "ingest-orders: Fresh order data for finance",
+        "raw.orders: Source of truth for orders"
+      ]
+    },
+    "justification": "P2 (score 13/20): highest criticality 4/5 at ingest-orders; 1 downstream dependency impacted; SLA breached on raw.orders; disruption ongoing for ~80 min."
+  },
+  "affected_components": [
+    "ingest-orders",
+    "raw.orders"
+  ],
+  "investigation_activities": [
+    "Ingested 2 alert(s) (0 duplicate suppressed); seed components: ingest-orders, raw.orders",
+    "Traced upstream dependencies (4) and downstream consumers (4)",
+    "Failure frontier (earliest/most-upstream abnormal component): ingest-orders",
+    "Verified H2 (unclassified) via get_recent_changes: Generic: look for a change at the origin",
+    "Verified H2 (unclassified) via get_metrics: Generic: correlate with resource/behaviour metrics",
+    "Verified H2 (unclassified) via get_config: Generic: inspect effective configuration",
+    "Verified H1 (resource_exhaustion) via get_recent_changes: Did a config change lower the resource limits?",
+    "Verified H1 (resource_exhaustion) via get_metrics: Compare memory demand with the limit and restart behaviour",
+    "Verified H1 (resource_exhaustion) via get_config: Read the effective limits"
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "tool": "alert_intake",
+      "args": {
+        "alert_id": "A1"
+      },
+      "kind": "alert",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T05:05:00Z",
+      "text": "ALERT A1 [critical] ingest-orders crash-looping (OOMKilled). Dataflow worker restarts spiked after container OOMKilled events.",
+      "source_ref": "alert:A1",
+      "facts": {
+        "alert_id": "A1",
+        "duplicate": false
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E2",
+      "tool": "alert_intake",
+      "args": {
+        "alert_id": "A2"
+      },
+      "kind": "alert",
+      "component": "raw.orders",
+      "ts": "2026-12-24T05:35:00Z",
+      "text": "ALERT A2 [warning] raw.orders freshness SLA breached. raw.orders has not received fresh order batches in >60 minutes.",
+      "source_ref": "alert:A2",
+      "facts": {
+        "alert_id": "A2",
+        "duplicate": false
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E3",
+      "tool": "get_topology",
+      "args": {
+        "component": "ingest-orders"
+      },
+      "kind": "topology",
+      "component": "ingest-orders",
+      "ts": null,
+      "text": "ingest-orders (pipeline, criticality 4/5, SLA 30 min, owner data-platform). Upstream: orders-topic, warehouse, orders-api, mobile-app. Downstream: raw.orders, transform-daily-revenue, mart.daily_revenue, revenue-dashboard, finance-report. Business role: Fresh order data for finance",
+      "source_ref": "topology.json",
+      "facts": {
+        "upstream": [
+          "orders-topic",
+          "warehouse",
+          "orders-api",
+          "mobile-app"
+        ],
+        "downstream": [
+          "raw.orders",
+          "transform-daily-revenue",
+          "mart.daily_revenue",
+          "revenue-dashboard",
+          "finance-report"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E4",
+      "tool": "get_topology",
+      "args": {
+        "component": "raw.orders"
+      },
+      "kind": "topology",
+      "component": "raw.orders",
+      "ts": null,
+      "text": "raw.orders (table, criticality 4/5, SLA 60 min, owner data-platform). Upstream: ingest-orders, orders-topic, warehouse, orders-api, mobile-app. Downstream: transform-daily-revenue, mart.daily_revenue, revenue-dashboard, finance-report. Business role: Source of truth for orders",
+      "source_ref": "topology.json",
+      "facts": {
+        "upstream": [
+          "ingest-orders",
+          "orders-topic",
+          "warehouse",
+          "orders-api",
+          "mobile-app"
+        ],
+        "downstream": [
+          "transform-daily-revenue",
+          "mart.daily_revenue",
+          "revenue-dashboard",
+          "finance-report"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E5",
+      "tool": "get_recent_changes",
+      "args": {
+        "hours": 24
+      },
+      "kind": "change",
+      "component": "revenue-dashboard",
+      "ts": "2026-12-23T22:20:00Z",
+      "text": "CHG-1001 [config] revenue-dashboard at 2026-12-23T22:20:00Z by a***@shopstream.io: dashboard auto-refresh interval changed (refresh_interval_min: 15 -> 10).",
+      "source_ref": "changes.json",
+      "facts": {
+        "id": "CHG-1001",
+        "ts": "2026-12-23T22:20:00Z",
+        "component": "revenue-dashboard",
+        "type": "config",
+        "author": "a***@shopstream.io",
+        "summary": "dashboard auto-refresh interval changed",
+        "field": "refresh_interval_min",
+        "before": 15,
+        "after": 10
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E6",
+      "tool": "get_recent_changes",
+      "args": {
+        "hours": 24
+      },
+      "kind": "change",
+      "component": "orders-api",
+      "ts": "2026-12-24T01:00:00Z",
+      "text": "CHG-1002 [deploy] orders-api at 2026-12-24T01:00:00Z by d***@shopstream.io: orders-api v2.3.9: log formatting tweak. files: api/logging.py.",
+      "source_ref": "changes.json",
+      "facts": {
+        "id": "CHG-1002",
+        "ts": "2026-12-24T01:00:00Z",
+        "component": "orders-api",
+        "type": "deploy",
+        "author": "d***@shopstream.io",
+        "summary": "orders-api v2.3.9: log formatting tweak",
+        "files": [
+          "api/logging.py"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E7",
+      "tool": "get_recent_changes",
+      "args": {
+        "hours": 24
+      },
+      "kind": "change",
+      "component": "finance-report",
+      "ts": "2026-12-24T02:40:00Z",
+      "text": "CHG-1003 [config] finance-report at 2026-12-24T02:40:00Z by f***@shopstream.io: added a recipient to the finance report mailing list (recipients_group: finance-leadership -> finance-leadership).",
+      "source_ref": "changes.json",
+      "facts": {
+        "id": "CHG-1003",
+        "ts": "2026-12-24T02:40:00Z",
+        "component": "finance-report",
+        "type": "config",
+        "author": "f***@shopstream.io",
+        "summary": "added a recipient to the finance report mailing list",
+        "field": "recipients_group",
+        "before": "finance-leadership",
+        "after": "finance-leadership"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E8",
+      "tool": "get_recent_changes",
+      "args": {
+        "hours": 24
+      },
+      "kind": "change",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T04:30:00Z",
+      "text": "CHG-203 [config] ingest-orders at 2026-12-24T04:30:00Z by f***@shopstream.io: Right-size ingest-orders memory limit for cost savings (memory_limit: 4Gi -> 1Gi).",
+      "source_ref": "changes.json",
+      "facts": {
+        "id": "CHG-203",
+        "ts": "2026-12-24T04:30:00Z",
+        "component": "ingest-orders",
+        "type": "config",
+        "author": "f***@shopstream.io",
+        "summary": "Right-size ingest-orders memory limit for cost savings",
+        "field": "memory_limit",
+        "before": "4Gi",
+        "after": "1Gi"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E9",
+      "tool": "get_run_history",
+      "args": {
+        "component": "ingest-orders",
+        "limit": 12
+      },
+      "kind": "run",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T05:20:00Z",
+      "text": "run ingest-12240520 FAILED at 2026-12-24T05:20:00Z: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit",
+      "source_ref": "runs/ingest-orders.json",
+      "facts": {
+        "status": "FAILED",
+        "run_id": "ingest-12240520"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E10",
+      "tool": "get_run_history",
+      "args": {
+        "component": "ingest-orders",
+        "limit": 12
+      },
+      "kind": "run",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T05:30:00Z",
+      "text": "run ingest-12240530 FAILED at 2026-12-24T05:30:00Z: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit",
+      "source_ref": "runs/ingest-orders.json",
+      "facts": {
+        "status": "FAILED",
+        "run_id": "ingest-12240530"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E11",
+      "tool": "get_run_history",
+      "args": {
+        "component": "ingest-orders",
+        "limit": 12
+      },
+      "kind": "run",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T05:40:00Z",
+      "text": "run ingest-12240540 FAILED at 2026-12-24T05:40:00Z: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit",
+      "source_ref": "runs/ingest-orders.json",
+      "facts": {
+        "status": "FAILED",
+        "run_id": "ingest-12240540"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E12",
+      "tool": "get_run_history",
+      "args": {
+        "component": "ingest-orders",
+        "limit": 12
+      },
+      "kind": "run",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T05:50:00Z",
+      "text": "run ingest-12240550 FAILED at 2026-12-24T05:50:00Z: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit",
+      "source_ref": "runs/ingest-orders.json",
+      "facts": {
+        "status": "FAILED",
+        "run_id": "ingest-12240550"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E13",
+      "tool": "get_run_history",
+      "args": {
+        "component": "ingest-orders",
+        "limit": 12
+      },
+      "kind": "run",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T05:50:00Z",
+      "text": "ingest-orders: 8 of last 12 runs not successful; last success: 2026-12-24T04:35:00Z",
+      "source_ref": "runs/ingest-orders.json",
+      "facts": {
+        "failed": 8,
+        "total": 12,
+        "last_success": "2026-12-24T04:35:00Z",
+        "latest_status": "FAILED"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E14",
+      "tool": "get_metrics",
+      "args": {
+        "component": "ingest-orders"
+      },
+      "kind": "metric",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T04:40:00Z",
+      "text": "metric memory_usage_mb on ingest-orders: baseline 2400.0MB, peak 4100.0MB, latest 4100.0MB; anomalous (up) from 2026-12-24T04:40:00Z; STILL ABNORMAL at latest sample",
+      "source_ref": "metrics/ingest-orders.json#memory_usage_mb",
+      "facts": {
+        "metric": "memory_usage_mb",
+        "baseline": 2400.0,
+        "last": 4100.0,
+        "peak": 4100.0,
+        "anomalous": true,
+        "anomaly_start": "2026-12-24T04:40:00Z",
+        "recovered": false,
+        "direction": "up"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E15",
+      "tool": "get_metrics",
+      "args": {
+        "component": "ingest-orders"
+      },
+      "kind": "metric",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T04:45:00Z",
+      "text": "metric restart_count on ingest-orders: baseline 0.0count, peak 6.0count, latest 6.0count; anomalous (up) from 2026-12-24T04:45:00Z; STILL ABNORMAL at latest sample",
+      "source_ref": "metrics/ingest-orders.json#restart_count",
+      "facts": {
+        "metric": "restart_count",
+        "baseline": 0.0,
+        "last": 6.0,
+        "peak": 6.0,
+        "anomalous": true,
+        "anomaly_start": "2026-12-24T04:45:00Z",
+        "recovered": false,
+        "direction": "up"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E16",
+      "tool": "get_metrics",
+      "args": {
+        "component": "ingest-orders"
+      },
+      "kind": "metric",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T04:45:00Z",
+      "text": "metric records_ingested on ingest-orders: baseline 4980.0rec/5m, peak 200.0rec/5m, latest 200.0rec/5m; anomalous (down) from 2026-12-24T04:45:00Z; STILL ABNORMAL at latest sample",
+      "source_ref": "metrics/ingest-orders.json#records_ingested",
+      "facts": {
+        "metric": "records_ingested",
+        "baseline": 4980.0,
+        "last": 200.0,
+        "peak": 200.0,
+        "anomalous": true,
+        "anomaly_start": "2026-12-24T04:45:00Z",
+        "recovered": false,
+        "direction": "down"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E17",
+      "tool": "get_metrics",
+      "args": {
+        "component": "ingest-orders"
+      },
+      "kind": "metric",
+      "component": "ingest-orders",
+      "ts": null,
+      "text": "no anomalies in metrics of ingest-orders: latency_p95_s, disk_usage_pct",
+      "source_ref": "metrics/ingest-orders.json",
+      "facts": {
+        "normal": [
+          "latency_p95_s",
+          "disk_usage_pct"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E18",
+      "tool": "search_logs",
+      "args": {
+        "component": "ingest-orders",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "ingest-orders",
+      "ts": "2026-12-23T22:42:00Z",
+      "text": "2026-12-23T22:42:00Z WARN ingest-orders: GC pause 0.9s",
+      "source_ref": "logs/ingest-orders.log:3",
+      "facts": {
+        "count": 1,
+        "first_ts": "2026-12-23T22:42:00Z",
+        "last_ts": "2026-12-23T22:42:00Z",
+        "level": "WARN",
+        "line": 3
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E19",
+      "tool": "search_logs",
+      "args": {
+        "component": "ingest-orders",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T01:55:00Z",
+      "text": "2026-12-24T01:55:00Z WARN ingest-orders: checkpoint took 4.1s",
+      "source_ref": "logs/ingest-orders.log:13",
+      "facts": {
+        "count": 1,
+        "first_ts": "2026-12-24T01:55:00Z",
+        "last_ts": "2026-12-24T01:55:00Z",
+        "level": "WARN",
+        "line": 13
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E20",
+      "tool": "search_logs",
+      "args": {
+        "component": "ingest-orders",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T04:42:00Z",
+      "text": "2026-12-24T04:42:00Z ERROR ingest-orders: Worker terminated: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit (x4, first 2026-12-24T04:42:00Z, last 2026-12-24T05:40:00Z)",
+      "source_ref": "logs/ingest-orders.log:23",
+      "facts": {
+        "count": 4,
+        "first_ts": "2026-12-24T04:42:00Z",
+        "last_ts": "2026-12-24T05:40:00Z",
+        "level": "ERROR",
+        "line": 23
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E21",
+      "tool": "get_metrics",
+      "args": {
+        "component": "raw.orders"
+      },
+      "kind": "metric",
+      "component": "raw.orders",
+      "ts": "2026-12-24T04:50:00Z",
+      "text": "metric freshness_minutes on raw.orders: baseline 10.2min, peak 138.8min, latest 138.8min; anomalous (up) from 2026-12-24T04:50:00Z; STILL ABNORMAL at latest sample",
+      "source_ref": "metrics/raw.orders.json#freshness_minutes",
+      "facts": {
+        "metric": "freshness_minutes",
+        "baseline": 10.2,
+        "last": 138.8,
+        "peak": 138.8,
+        "anomalous": true,
+        "anomaly_start": "2026-12-24T04:50:00Z",
+        "recovered": false,
+        "direction": "up"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E22",
+      "tool": "get_metrics",
+      "args": {
+        "component": "raw.orders"
+      },
+      "kind": "metric",
+      "component": "raw.orders",
+      "ts": "2026-12-24T06:00:00Z",
+      "text": "SLA VIOLATION: freshness_minutes on raw.orders is 138.8 min, SLA is 60 min",
+      "source_ref": "metrics/raw.orders.json#freshness_minutes",
+      "facts": {
+        "metric": "freshness_minutes",
+        "sla_breached": true,
+        "last": 138.8,
+        "sla": 60
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E23",
+      "tool": "get_metrics",
+      "args": {
+        "component": "raw.orders"
+      },
+      "kind": "metric",
+      "component": "raw.orders",
+      "ts": null,
+      "text": "no anomalies in metrics of raw.orders: null_ratio_currency",
+      "source_ref": "metrics/raw.orders.json",
+      "facts": {
+        "normal": [
+          "null_ratio_currency"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E24",
+      "tool": "get_metrics",
+      "args": {
+        "component": "orders-topic"
+      },
+      "kind": "metric",
+      "component": "orders-topic",
+      "ts": null,
+      "text": "no anomalies in metrics of orders-topic: backlog_messages",
+      "source_ref": "metrics/orders-topic.json",
+      "facts": {
+        "normal": [
+          "backlog_messages"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E25",
+      "tool": "search_logs",
+      "args": {
+        "component": "orders-topic",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "orders-topic",
+      "ts": null,
+      "text": "No ERROR/WARN log lines for orders-topic in the last 8h",
+      "source_ref": "logs/orders-topic.log",
+      "facts": {
+        "empty": true
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E26",
+      "tool": "get_metrics",
+      "args": {
+        "component": "warehouse"
+      },
+      "kind": "metric",
+      "component": "warehouse",
+      "ts": null,
+      "text": "no anomalies in metrics of warehouse: error_rate_pct, query_latency_p95_s",
+      "source_ref": "metrics/warehouse.json",
+      "facts": {
+        "normal": [
+          "error_rate_pct",
+          "query_latency_p95_s"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E27",
+      "tool": "search_logs",
+      "args": {
+        "component": "warehouse",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "warehouse",
+      "ts": "2026-12-24T02:13:00Z",
+      "text": "2026-12-24T02:13:00Z WARN warehouse: maintenance window announced for next week",
+      "source_ref": "logs/warehouse.log:13",
+      "facts": {
+        "count": 1,
+        "first_ts": "2026-12-24T02:13:00Z",
+        "last_ts": "2026-12-24T02:13:00Z",
+        "level": "WARN",
+        "line": 13
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E28",
+      "tool": "get_metrics",
+      "args": {
+        "component": "orders-api"
+      },
+      "kind": "metric",
+      "component": "orders-api",
+      "ts": null,
+      "text": "no anomalies in metrics of orders-api: request_rate, error_rate_pct",
+      "source_ref": "metrics/orders-api.json",
+      "facts": {
+        "normal": [
+          "request_rate",
+          "error_rate_pct"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E29",
+      "tool": "search_logs",
+      "args": {
+        "component": "orders-api",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "orders-api",
+      "ts": "2026-12-24T01:00:00Z",
+      "text": "2026-12-24T01:00:00Z WARN orders-api: slow response 1.4s from metadata service (retry ok)",
+      "source_ref": "logs/orders-api.log:11",
+      "facts": {
+        "count": 1,
+        "first_ts": "2026-12-24T01:00:00Z",
+        "last_ts": "2026-12-24T01:00:00Z",
+        "level": "WARN",
+        "line": 11
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E30",
+      "tool": "get_metrics",
+      "args": {
+        "component": "mobile-app"
+      },
+      "kind": "metric",
+      "component": "mobile-app",
+      "ts": null,
+      "text": "no anomalies in metrics of mobile-app: crash_free_pct",
+      "source_ref": "metrics/mobile-app.json",
+      "facts": {
+        "normal": [
+          "crash_free_pct"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E31",
+      "tool": "get_metrics",
+      "args": {
+        "component": "transform-daily-revenue"
+      },
+      "kind": "metric",
+      "component": "transform-daily-revenue",
+      "ts": null,
+      "text": "no anomalies in metrics of transform-daily-revenue: duration_s",
+      "source_ref": "metrics/transform-daily-revenue.json",
+      "facts": {
+        "normal": [
+          "duration_s"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E32",
+      "tool": "get_metrics",
+      "args": {
+        "component": "mart.daily_revenue"
+      },
+      "kind": "metric",
+      "component": "mart.daily_revenue",
+      "ts": null,
+      "text": "no anomalies in metrics of mart.daily_revenue: freshness_minutes",
+      "source_ref": "metrics/mart.daily_revenue.json",
+      "facts": {
+        "normal": [
+          "freshness_minutes"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E33",
+      "tool": "get_metrics",
+      "args": {
+        "component": "revenue-dashboard"
+      },
+      "kind": "metric",
+      "component": "revenue-dashboard",
+      "ts": null,
+      "text": "no anomalies in metrics of revenue-dashboard: freshness_minutes, daily_revenue_usd",
+      "source_ref": "metrics/revenue-dashboard.json",
+      "facts": {
+        "normal": [
+          "freshness_minutes",
+          "daily_revenue_usd"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E34",
+      "tool": "get_metrics",
+      "args": {
+        "component": "finance-report"
+      },
+      "kind": "metric",
+      "component": "finance-report",
+      "ts": null,
+      "text": "no anomalies in metrics of finance-report: freshness_minutes",
+      "source_ref": "metrics/finance-report.json",
+      "facts": {
+        "normal": [
+          "freshness_minutes"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E35",
+      "tool": "get_config",
+      "args": {
+        "component": "ingest-orders"
+      },
+      "kind": "config",
+      "component": "ingest-orders",
+      "ts": null,
+      "text": "config of ingest-orders: runtime=dataflow; machine_type=n2-standard-4; memory_limit=1Gi; max_concurrency=8; disk_gb=50; spill_dir=/var/lib/dataflow/spill",
+      "source_ref": "configs/ingest-orders.json",
+      "facts": {
+        "expired_fields": [],
+        "keys": [
+          "disk_gb",
+          "machine_type",
+          "max_concurrency",
+          "memory_limit",
+          "runtime",
+          "spill_dir"
+        ]
+      },
+      "suspicious": false
+    }
+  ],
+  "timeline": [
+    {
+      "ts": "2026-12-24T01:00:00Z",
+      "component": "orders-api",
+      "event": "CHG-1002 [deploy] orders-api at 2026-12-24T01:00:00Z by d***@shopstream.io: orders-api v2.3.9: log formatting tweak. files: api/logging.py.",
+      "evidence": [
+        "E6"
+      ]
+    },
+    {
+      "ts": "2026-12-24T04:30:00Z",
+      "component": "ingest-orders",
+      "event": "CHG-203 [config] ingest-orders at 2026-12-24T04:30:00Z by f***@shopstream.io: Right-size ingest-orders memory limit for cost savings (memory_limit: 4Gi -> 1Gi).",
+      "evidence": [
+        "E8"
+      ]
+    },
+    {
+      "ts": "2026-12-24T04:40:00Z",
+      "component": "ingest-orders",
+      "event": "metric memory_usage_mb on ingest-orders: baseline 2400.0MB, peak 4100.0MB, latest 4100.0MB; anomalous (up) from 2026-12-24T04:40:00Z; STILL ABNORMAL at latest sample",
+      "evidence": [
+        "E14"
+      ]
+    },
+    {
+      "ts": "2026-12-24T04:42:00Z",
+      "component": "ingest-orders",
+      "event": "2026-12-24T04:42:00Z ERROR ingest-orders: Worker terminated: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit (x4, first 2026-12-24T04:42:00Z,",
+      "evidence": [
+        "E20"
+      ]
+    },
+    {
+      "ts": "2026-12-24T04:45:00Z",
+      "component": "ingest-orders",
+      "event": "metric restart_count on ingest-orders: baseline 0.0count, peak 6.0count, latest 6.0count; anomalous (up) from 2026-12-24T04:45:00Z; STILL ABNORMAL at latest sample",
+      "evidence": [
+        "E15"
+      ]
+    },
+    {
+      "ts": "2026-12-24T04:45:00Z",
+      "component": "ingest-orders",
+      "event": "metric records_ingested on ingest-orders: baseline 4980.0rec/5m, peak 200.0rec/5m, latest 200.0rec/5m; anomalous (down) from 2026-12-24T04:45:00Z; STILL ABNORMAL at lates",
+      "evidence": [
+        "E16"
+      ]
+    },
+    {
+      "ts": "2026-12-24T04:50:00Z",
+      "component": "raw.orders",
+      "event": "metric freshness_minutes on raw.orders: baseline 10.2min, peak 138.8min, latest 138.8min; anomalous (up) from 2026-12-24T04:50:00Z; STILL ABNORMAL at latest sample",
+      "evidence": [
+        "E21"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:05:00Z",
+      "component": "ingest-orders",
+      "event": "ALERT A1 [critical] ingest-orders crash-looping (OOMKilled). Dataflow worker restarts spiked after container OOMKilled events.",
+      "evidence": [
+        "E1"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:20:00Z",
+      "component": "ingest-orders",
+      "event": "run ingest-12240520 FAILED at 2026-12-24T05:20:00Z: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit",
+      "evidence": [
+        "E9"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:30:00Z",
+      "component": "ingest-orders",
+      "event": "run ingest-12240530 FAILED at 2026-12-24T05:30:00Z: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit",
+      "evidence": [
+        "E10"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:35:00Z",
+      "component": "raw.orders",
+      "event": "ALERT A2 [warning] raw.orders freshness SLA breached. raw.orders has not received fresh order batches in >60 minutes.",
+      "evidence": [
+        "E2"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:40:00Z",
+      "component": "ingest-orders",
+      "event": "run ingest-12240540 FAILED at 2026-12-24T05:40:00Z: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit",
+      "evidence": [
+        "E11"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:50:00Z",
+      "component": "ingest-orders",
+      "event": "run ingest-12240550 FAILED at 2026-12-24T05:50:00Z: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit",
+      "evidence": [
+        "E12"
+      ]
+    },
+    {
+      "ts": "2026-12-24T06:00:00Z",
+      "component": "raw.orders",
+      "event": "SLA VIOLATION: freshness_minutes on raw.orders is 138.8 min, SLA is 60 min",
+      "evidence": [
+        "E22"
+      ]
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "failure_class": "resource_exhaustion",
+      "statement": "ingest-orders is being killed because its memory limit is below its working-set demand",
+      "component": "ingest-orders",
+      "source": "playbook",
+      "status": "supported",
+      "score": 1.0,
+      "supporting": [
+        "E1",
+        "E8",
+        "E9",
+        "E10",
+        "E11",
+        "E12",
+        "E14",
+        "E15",
+        "E20",
+        "E35"
+      ],
+      "refuting": [],
+      "linked_change": "CHG-203",
+      "captures": {},
+      "history": [
+        {
+          "round": 0,
+          "score": 0.3,
+          "status": "open",
+          "note": ""
+        },
+        {
+          "round": 1,
+          "score": 1.0,
+          "status": "supported",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "H2",
+      "failure_class": "unclassified",
+      "statement": "An unclassified failure at ingest-orders: Worker terminated: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit (x4, first 2026-12-24T04:42:00Z, last 2026-12-24T05:40:00Z)",
+      "component": "ingest-orders",
+      "source": "generic",
+      "status": "rejected",
+      "score": 0.24,
+      "supporting": [
+        "E8",
+        "E14"
+      ],
+      "refuting": [],
+      "linked_change": "CHG-203",
+      "captures": {
+        "first_error": "Worker terminated: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit (x4, first 2026-12-24T04:42:00Z, last 2026-12-24T05:40:00Z)"
+      },
+      "history": [
+        {
+          "round": 0,
+          "score": 0.45,
+          "status": "inconclusive",
+          "note": ""
+        },
+        {
+          "round": 1,
+          "score": 0.24,
+          "status": "rejected",
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "upstream_dependencies": [
+    "orders-topic",
+    "warehouse",
+    "orders-api",
+    "mobile-app"
+  ],
+  "downstream_dependencies": [
+    "raw.orders",
+    "transform-daily-revenue",
+    "mart.daily_revenue",
+    "revenue-dashboard",
+    "finance-report"
+  ],
+  "root_cause": "ingest-orders is OOM-killed because its memory limit is lower than the workload demand. Change CHG-203 (Right-size ingest-orders memory limit for cost savings (memory_limit: 4Gi -> 1Gi)) at 2026-12-24T04:30:00Z preceded the first failure.",
+  "root_cause_component": "ingest-orders",
+  "root_cause_change": "CHG-203",
+  "what_went_wrong": "ingest-orders: Worker terminated: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit (x4, first 2026-12-24T04:42:00Z, last 2026-12-24T05:40:00Z)",
+  "where_it_failed": "Failure first observed at ingest-orders (pipeline); originating component: ingest-orders",
+  "why_it_failed": "ingest-orders is OOM-killed because its memory limit is lower than the workload demand. Change CHG-203 (Right-size ingest-orders memory limit for cost savings (memory_limit: 4Gi -> 1Gi)) at 2026-12-24T04:30:00Z preceded the first failure.",
+  "how_it_propagated": "Propagation path: ingest-orders -> raw.orders. Downstream impact on: raw.orders.",
+  "causal_chain": [
+    {
+      "from_component": "ingest-orders",
+      "to_component": "raw.orders",
+      "relation": "feeds (failure/staleness propagates downstream)",
+      "evidence": [
+        "E21",
+        "E22"
+      ]
+    }
+  ],
+  "supporting_evidence_ids": [
+    "E1",
+    "E8",
+    "E9",
+    "E10",
+    "E11",
+    "E12",
+    "E14",
+    "E15",
+    "E20",
+    "E35"
+  ],
+  "confidence": 0.95,
+  "confidence_label": "high",
+  "confidence_rationale": [
+    "top hypothesis H1 (resource_exhaustion) scored 1.00; runner-up 0.24 (margin 0.76)",
+    "supported by 10 evidence item(s) from 6 independent source type(s): alert, change, config, log, metric, run",
+    "temporal causality: change CHG-203 precedes the first failure signal"
+  ],
+  "missing_evidence": [],
+  "limitations": [
+    "Diagnosis is limited to evidence retrievable through the read-only tools; nothing was executed or modified.",
+    "Confidence is a heuristic over evidence quality (support/refutation weights, margin, source diversity, missing sources), not a calibrated probability.",
+    "Playbook signatures cover the registered failure classes; other classes fall back to the generic strategy."
+  ],
+  "assumptions": [
+    "Clocks across components are synchronised (UTC).",
+    "Change records (deploy/config/commit/IAM) are complete for the look-back window."
+  ],
+  "security_findings": [
+    "E5: 1 secret/PII value(s) redacted (email)",
+    "E6: 1 secret/PII value(s) redacted (email)",
+    "E7: 1 secret/PII value(s) redacted (email)",
+    "E8: 1 secret/PII value(s) redacted (email)"
+  ],
+  "executive_summary": "",
+  "usage": {
+    "investigation_seconds": 0.4,
+    "cpu_seconds": 0.234,
+    "peak_memory_mb": 0.59,
+    "model_invocations": 0,
+    "tool_calls": 20,
+    "tool_calls_denied": 0,
+    "tokens_input": 0,
+    "tokens_output": 0,
+    "external_api_calls": 0,
+    "rounds": 1,
+    "models_used": []
+  }
+}

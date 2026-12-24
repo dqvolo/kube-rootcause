@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "package_id": "PKG-INC-DAB945",
+  "incident_id": "INC-DAB945",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "executed": false,
+  "execution_notice": "No change has been executed. Even after approval, k8s-copilot does not apply remediation; a human operator applies it through the normal change process.",
+  "diagnosis_summary": {
+    "summary": "INC-DAB945: Schema or data-contract change at transform-daily-revenue (root: orders-api); severity P1; confidence 0.95 (high). BadRequest: 400 Unrecognized name: order_total at [5:9]",
+    "verdict": "incident",
+    "failure_class": "schema_change",
+    "severity": "P1",
+    "severity_justification": "P1 (score 17/20): highest criticality 5/5 at transform-daily-revenue; 3 downstream dependencies impacted; SLA breached on finance-report, mart.daily_revenue, revenue-dashboard; disruption ongoing for ~110 min.",
+    "root_cause": "A change to an upstream data contract (orders-api v2.4.0: renamed order_total to gross_amount in raw.orders export) removed or renamed \"order_total\"; transform-daily-revenue still references \"order_total\" and fails. Registry diff: schema raw.orders v2 (2026-12-24T04:00:00Z, change CHG-201): removed columns: order_total; added columns: gross_amount; type changes: none.",
+    "root_cause_component": "orders-api",
+    "root_cause_change": "CHG-201",
+    "confidence": 0.95,
+    "confidence_label": "high",
+    "affected_components": [
+      "transform-daily-revenue",
+      "revenue-dashboard",
+      "mart.daily_revenue",
+      "finance-report"
+    ],
+    "supporting_evidence_ids": [
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E18",
+      "E45"
+    ],
+    "missing_evidence": [],
+    "agent_recommended_decision": "approve"
+  },
+  "remediation": {
+    "action": "Update the consumer to the new upstream contract (and agree a versioned contract with the producer)",
+    "strategy": "schema_adapt",
+    "target_components": [
+      "orders-api",
+      "transform-daily-revenue"
+    ],
+    "justification": "A change to an upstream data contract (orders-api v2.4.0: renamed order_total to gross_amount in raw.orders export) removed or renamed \"order_total\"; transform-daily-revenue still references \"order_total\" and fails. Registry diff: schema raw.orders v2 (2026-12-24T04:00:00Z, change CHG-201): removed columns: order_total; added columns: gross_amount; type changes: none. Supported by evidence E9, E10, E11, E12, E13, E18, E45. This is the smallest change that removes the cause rather than the symptom.",
+    "proposed_changes": [
+      {
+        "kind": "code_patch",
+        "target": "transform/daily_revenue.sql",
+        "description": "Replace column `order_total` with `gross_amount` (same type FLOAT64) to match the new upstream contract",
+        "diff": "--- a/transform/daily_revenue.sql\n+++ b/transform/daily_revenue.sql\n@@ -3,5 +3,5 @@\n SELECT\n   DATE(o.created_at) AS day,\n-  SUM(o.order_total) AS gross_revenue,\n+  SUM(o.gross_amount) AS gross_revenue,\n   SUM(IF(p.status = 'CAPTURED', p.amount, 0)) AS paid_revenue\n FROM raw.orders AS o\n",
+        "applied": false
+      },
+      {
+        "kind": "process",
+        "target": "data contract",
+        "description": "Ask the owning team of the producer to publish versioned schema changes (deprecation window) so consumers can migrate",
+        "diff": "",
+        "applied": false
+      }
+    ],
+    "risks": [
+      "Renaming alone assumes the new column has identical semantics/units - confirm with the producer team",
+      "Other consumers of the same table may have the same latent break",
+      "Backfill of the failed window will consume warehouse slots"
+    ],
+    "impact_if_applied": "Restores the transformation and downstream freshness once re-run; no data loss expected, backfill needed for the missed window.",
+    "validation": [
+      "Run the corrected SQL in dry-run/preview mode against the current table schema",
+      "Re-run the failed pipeline for the missed window and compare row counts to the previous day",
+      "Confirm freshness SLA metrics recover and alerts auto-resolve"
+    ],
+    "rollback": [
+      "Revert the SQL change (single commit) - the previous version fails only while the upstream contract is renamed",
+      "If the producer rolls back its release, revert both together"
+    ],
+    "executed": false,
+    "notice": "PROPOSED ONLY - NOT EXECUTED. k8s-copilot is read-only and never applies changes."
+  },
+  "allowed_decisions": [
+    "approve",
+    "reject",
+    "request_further_investigation"
+  ],
+  "decision": null
+}

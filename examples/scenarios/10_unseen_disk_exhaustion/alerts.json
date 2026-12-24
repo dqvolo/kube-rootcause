@@ -1,0 +1,13 @@
+{
+ "alerts": [
+  {
+   "id": "A1",
+   "ts": "2026-12-24T05:25:00Z",
+   "component": "ingest-orders",
+   "title": "ingest-orders failing during local spill write",
+   "description": "Worker reports No space left on device while spilling shuffle partitions.",
+   "severity_hint": "critical",
+   "source": "cloud-monitoring"
+  }
+ ]
+}

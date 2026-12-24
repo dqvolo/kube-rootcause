@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "package_id": "PKG-INC-1FFD4B",
+  "incident_id": "INC-1FFD4B",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "executed": false,
+  "execution_notice": "No change has been executed. Even after approval, k8s-copilot does not apply remediation; a human operator applies it through the normal change process.",
+  "diagnosis_summary": {
+    "summary": "INC-1FFD4B: Disk / storage exhaustion (example extension playbook added without code changes) at ingest-orders; severity P2; confidence 0.85 (high). Spill write failed: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42' (x4, first ",
+    "verdict": "incident",
+    "failure_class": "disk_exhaustion",
+    "severity": "P2",
+    "severity_justification": "P2 (score 13/20): highest criticality 4/5 at ingest-orders; 1 downstream dependency impacted; SLA breached on raw.orders; disruption ongoing for ~60 min.",
+    "root_cause": "ingest-orders ran out of local disk space: \"Spill write failed: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42' (x4, first 2026-12-24T05:02:00Z, last 2026-12-24T05:50:00Z)\". metric disk_usage_pct on ingest-orders: baseline 34.9%, peak 99.0%, latest 99.0%; anomalous (up) from 2026-12-24T05:00:00Z; STILL ABNORMAL at latest sample",
+    "root_cause_component": "ingest-orders",
+    "root_cause_change": null,
+    "confidence": 0.85,
+    "confidence_label": "high",
+    "affected_components": [
+      "ingest-orders",
+      "raw.orders"
+    ],
+    "supporting_evidence_ids": [
+      "E1",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E11",
+      "E15",
+      "E32"
+    ],
+    "missing_evidence": [],
+    "agent_recommended_decision": "approve"
+  },
+  "remediation": {
+    "action": "Free or expand the volume and add a disk-usage alert; identify what is filling the disk",
+    "strategy": "manual_investigation",
+    "target_components": [
+      "ingest-orders",
+      "ingest-orders"
+    ],
+    "justification": "ingest-orders ran out of local disk space: \"Spill write failed: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42' (x4, first 2026-12-24T05:02:00Z, last 2026-12-24T05:50:00Z)\". metric disk_usage_pct on ingest-orders: baseline 34.9%, peak 99.0%, latest 99.0%; anomalous (up) from 2026-12-24T05:00:00Z; STILL ABNORMAL at latest sample Supported by evidence E1, E6, E7, E8, E9, E11, E15, E32. This is the smallest change that removes the cause rather than the symptom.",
+    "proposed_changes": [
+      {
+        "kind": "process",
+        "target": "ingest-orders",
+        "description": "Free or expand the volume and add a disk-usage alert; identify what is filling the disk",
+        "diff": "",
+        "applied": false
+      }
+    ],
+    "risks": [
+      "Deleting spill files while jobs run can corrupt in-flight work",
+      "Expanding disks increases cost"
+    ],
+    "impact_if_applied": "Workers resume once space is available.",
+    "validation": [
+      "Confirm disk_usage_pct falls and the next run succeeds"
+    ],
+    "rollback": [
+      "Resize the volume back if it was expanded unnecessarily"
+    ],
+    "executed": false,
+    "notice": "PROPOSED ONLY - NOT EXECUTED. k8s-copilot is read-only and never applies changes."
+  },
+  "allowed_decisions": [
+    "approve",
+    "reject",
+    "request_further_investigation"
+  ],
+  "decision": null
+}

@@ -1,0 +1,5 @@
+{
+  "runtime": "cloud-run",
+  "min_instances": 2,
+  "memory_limit": "1Gi"
+}

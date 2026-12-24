@@ -1,0 +1,46 @@
+[
+ {
+  "id": "CHG-1001",
+  "ts": "2026-12-23T22:20:00Z",
+  "component": "revenue-dashboard",
+  "type": "config",
+  "author": "analyst1@shopstream.io",
+  "summary": "dashboard auto-refresh interval changed",
+  "field": "refresh_interval_min",
+  "before": 15,
+  "after": 10
+ },
+ {
+  "id": "CHG-1002",
+  "ts": "2026-12-24T01:00:00Z",
+  "component": "orders-api",
+  "type": "deploy",
+  "author": "dev2@shopstream.io",
+  "summary": "orders-api v2.3.9: log formatting tweak",
+  "files": [
+   "api/logging.py"
+  ]
+ },
+ {
+  "id": "CHG-1003",
+  "ts": "2026-12-24T02:40:00Z",
+  "component": "finance-report",
+  "type": "config",
+  "author": "fin1@shopstream.io",
+  "summary": "added a recipient to the finance report mailing list",
+  "field": "recipients_group",
+  "before": "finance-leadership",
+  "after": "finance-leadership"
+ },
+ {
+  "id": "CHG-204",
+  "ts": "2026-12-24T04:40:00Z",
+  "component": "ingest-payments",
+  "type": "config",
+  "author": "data-eng@shopstream.io",
+  "summary": "Increase ingest-payments concurrency to speed up backfill",
+  "field": "max_concurrency",
+  "before": 4,
+  "after": 32
+ }
+]

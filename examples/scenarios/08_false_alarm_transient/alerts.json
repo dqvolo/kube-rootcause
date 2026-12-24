@@ -1,0 +1,13 @@
+{
+ "alerts": [
+  {
+   "id": "A1",
+   "ts": "2026-12-24T05:12:00Z",
+   "component": "ingest-orders",
+   "title": "High p95 latency on ingest-orders",
+   "description": "p95 latency briefly crossed the 4s threshold on ingest-orders.",
+   "severity_hint": "warning",
+   "source": "cloud-monitoring"
+  }
+ ]
+}

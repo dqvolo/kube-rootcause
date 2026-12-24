@@ -1,0 +1,86 @@
+[
+ {
+  "run_id": "transf-12240000",
+  "start": "2026-12-24T00:00:00Z",
+  "end": "2026-12-24T00:05:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240030",
+  "start": "2026-12-24T00:30:00Z",
+  "end": "2026-12-24T00:35:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240100",
+  "start": "2026-12-24T01:00:00Z",
+  "end": "2026-12-24T01:05:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240130",
+  "start": "2026-12-24T01:30:00Z",
+  "end": "2026-12-24T01:35:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240200",
+  "start": "2026-12-24T02:00:00Z",
+  "end": "2026-12-24T02:05:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240230",
+  "start": "2026-12-24T02:30:00Z",
+  "end": "2026-12-24T02:35:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240300",
+  "start": "2026-12-24T03:00:00Z",
+  "end": "2026-12-24T03:05:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240330",
+  "start": "2026-12-24T03:30:00Z",
+  "end": "2026-12-24T03:35:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240400",
+  "start": "2026-12-24T04:00:00Z",
+  "end": "2026-12-24T04:05:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240430",
+  "start": "2026-12-24T04:30:00Z",
+  "end": "2026-12-24T04:35:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240500",
+  "start": "2026-12-24T05:00:00Z",
+  "end": "2026-12-24T05:00:25Z",
+  "status": "FAILED",
+  "error": "Worker terminated unexpectedly with internal status code 999"
+ },
+ {
+  "run_id": "transf-12240530",
+  "start": "2026-12-24T05:30:00Z",
+  "end": "2026-12-24T05:30:25Z",
+  "status": "FAILED",
+  "error": "Worker terminated unexpectedly with internal status code 999"
+ }
+]

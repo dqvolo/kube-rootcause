@@ -1,0 +1,22 @@
+2026-12-23T22:21:00Z INFO  heartbeat ok (ingest-payments)
+2026-12-23T22:56:00Z INFO  heartbeat ok (ingest-payments)
+2026-12-23T23:29:00Z INFO  heartbeat ok (ingest-payments)
+2026-12-24T00:00:00Z INFO  heartbeat ok (ingest-payments)
+2026-12-24T00:23:00Z INFO  heartbeat ok (ingest-payments)
+2026-12-24T00:57:00Z INFO  heartbeat ok (ingest-payments)
+2026-12-24T01:23:00Z INFO  heartbeat ok (ingest-payments)
+2026-12-24T01:57:00Z INFO  heartbeat ok (ingest-payments)
+2026-12-24T02:22:00Z INFO  heartbeat ok (ingest-payments)
+2026-12-24T02:52:00Z INFO  heartbeat ok (ingest-payments)
+2026-12-24T03:27:00Z INFO  heartbeat ok (ingest-payments)
+2026-12-24T03:35:00Z WARN  slow page fetch 2.2s (retry 1/3 succeeded)
+2026-12-24T03:52:00Z INFO  heartbeat ok (ingest-payments)
+2026-12-24T04:24:00Z INFO  heartbeat ok (ingest-payments)
+2026-12-24T04:52:00Z ERROR Upstream API throttling: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api
+2026-12-24T05:00:00Z INFO  heartbeat ok (ingest-payments)
+2026-12-24T05:08:00Z ERROR Upstream API throttling: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api
+2026-12-24T05:14:00Z WARN  GC pause 0.7s
+2026-12-24T05:24:00Z ERROR Upstream API throttling: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api
+2026-12-24T05:27:00Z INFO  heartbeat ok (ingest-payments)
+2026-12-24T05:42:00Z ERROR Upstream API throttling: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api
+2026-12-24T05:59:00Z INFO  heartbeat ok (ingest-payments)

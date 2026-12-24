@@ -1,0 +1,30 @@
+{
+ "id": "disk_exhaustion",
+ "failure_class": "disk_exhaustion",
+ "title": "Disk / storage exhaustion (example extension playbook added without code changes)",
+ "description": "A worker runs out of local disk or quota.",
+ "signatures": [
+  {"regex": "(?i)(?:no space left on device|errno 28|disk (?:is )?full|quota exceeded on volume|ENOSPC)", "weight": 0.4}
+ ],
+ "statement": "<<origin>> has exhausted its local disk space",
+ "root_cause_template": "<<origin>> ran out of local disk space: \"<<first_error>>\". <<disk_fact>>",
+ "verify": [
+  {"id": "disk_metrics", "tool": "get_metrics", "args": {"component": "<<origin>>"},
+   "reason": "Check disk usage metric trend",
+   "supports": [{"regex": "(?i)metric disk[a-z_]* on", "weight": 0.45, "note": "disk usage metric anomalous"}]},
+  {"id": "disk_config", "tool": "get_config", "args": {"component": "<<origin>>"},
+   "reason": "Inspect disk size / retention settings",
+   "supports": [{"regex": "(?i)(?:disk|spill|retention)[a-z_]*=", "weight": 0.1, "note": "disk related setting present"}]},
+  {"id": "disk_changes", "tool": "get_recent_changes", "args": {"component": "<<origin>>", "hours": 72},
+   "reason": "Did a change reduce disk or disable cleanup?",
+   "supports": [{"regex": "(?i)(?:disk|retention|cleanup|spill)[a-z_]*: [^\\n]*->", "weight": 0.3, "note": "disk/retention setting changed"}]}
+ ],
+ "remediation": {
+  "strategy": "manual_investigation",
+  "action": "Free or expand the volume and add a disk-usage alert; identify what is filling the disk",
+  "impact": "Workers resume once space is available.",
+  "risks": ["Deleting spill files while jobs run can corrupt in-flight work", "Expanding disks increases cost"],
+  "validation": ["Confirm disk_usage_pct falls and the next run succeeds"],
+  "rollback": ["Resize the volume back if it was expanded unnecessarily"]
+ }
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "package_id": "PKG-INC-3DCEFA",
+  "incident_id": "INC-3DCEFA",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "executed": false,
+  "execution_notice": "No change has been executed. Even after approval, k8s-copilot does not apply remediation; a human operator applies it through the normal change process.",
+  "diagnosis_summary": {
+    "summary": "INC-3DCEFA: Memory/CPU resource exhaustion (infrastructure or configuration) at ingest-orders; severity P2; confidence 0.95 (high). Worker terminated: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit (x4, first 202",
+    "verdict": "incident",
+    "failure_class": "resource_exhaustion",
+    "severity": "P2",
+    "severity_justification": "P2 (score 13/20): highest criticality 4/5 at ingest-orders; 1 downstream dependency impacted; SLA breached on raw.orders; disruption ongoing for ~80 min.",
+    "root_cause": "ingest-orders is OOM-killed because its memory limit is lower than the workload demand. Change CHG-203 (Right-size ingest-orders memory limit for cost savings (memory_limit: 4Gi -> 1Gi)) at 2026-12-24T04:30:00Z preceded the first failure.",
+    "root_cause_component": "ingest-orders",
+    "root_cause_change": "CHG-203",
+    "confidence": 0.95,
+    "confidence_label": "high",
+    "affected_components": [
+      "ingest-orders",
+      "raw.orders"
+    ],
+    "supporting_evidence_ids": [
+      "E1",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E14",
+      "E15",
+      "E20",
+      "E35"
+    ],
+    "missing_evidence": [],
+    "agent_recommended_decision": "approve"
+  },
+  "remediation": {
+    "action": "Restore the previous resource limit (or right-size it from observed demand)",
+    "strategy": "revert_change",
+    "target_components": [
+      "ingest-orders",
+      "ingest-orders"
+    ],
+    "justification": "ingest-orders is OOM-killed because its memory limit is lower than the workload demand. Change CHG-203 (Right-size ingest-orders memory limit for cost savings (memory_limit: 4Gi -> 1Gi)) at 2026-12-24T04:30:00Z preceded the first failure. Supported by evidence E1, E8, E9, E10, E11, E12, E14, E15. This is the smallest change that removes the cause rather than the symptom.",
+    "proposed_changes": [
+      {
+        "kind": "config_change",
+        "target": "configs/ingest-orders.json",
+        "description": "Restore memory_limit from '1Gi' back to '4Gi' (reverts change CHG-203: Right-size ingest-orders memory limit for cost savings)",
+        "diff": "--- a/configs/ingest-orders.json\n+++ b/configs/ingest-orders.json\n@@ -2,5 +2,5 @@\n   \"runtime\": \"dataflow\",\n   \"machine_type\": \"n2-standard-4\",\n-  \"memory_limit\": \"1Gi\",\n+  \"memory_limit\": \"4Gi\",\n   \"max_concurrency\": 8,\n   \"disk_gb\": 50,\n",
+        "applied": false
+      }
+    ],
+    "risks": [
+      "Higher limit increases cost",
+      "If demand grew organically, reverting alone may not be enough - right-size from p99 usage",
+      "Reverting CHG-203 also reverts its stated intent: Right-size ingest-orders memory limit for cost savings"
+    ],
+    "impact_if_applied": "Workload stops crash-looping; backlog drains once running.",
+    "validation": [
+      "Apply in staging and confirm no OOMKilled for a full run",
+      "Watch memory_usage vs limit and restart_count after rollout"
+    ],
+    "rollback": [
+      "Re-apply the lower limit"
+    ],
+    "executed": false,
+    "notice": "PROPOSED ONLY - NOT EXECUTED. k8s-copilot is read-only and never applies changes."
+  },
+  "allowed_decisions": [
+    "approve",
+    "reject",
+    "request_further_investigation"
+  ],
+  "decision": null
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "package_id": "PKG-INC-1FFD4B",
+  "incident_id": "INC-1FFD4B",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "executed": false,
+  "execution_notice": "No change has been executed. Even after approval, k8s-copilot does not apply remediation; a human operator applies it through the normal change process.",
+  "diagnosis_summary": {
+    "summary": "FALSE ALARM / transient anomaly: ingest-orders: 0 of last 12 runs not successful; last success: 2026-12-24T06:00:00Z; metric latency_p95_s on ingest-orders: baseline 0.81s, peak 6.5s, latest 0.82s; anomalous (up) from 2026-12-24; no anomalies in metrics of ingest-orders: memory_usage_mb, restart_count, records_ingested, disk_usage_pct",
+    "verdict": "false_alarm",
+    "failure_class": "false_alarm",
+    "severity": "NONE",
+    "severity_justification": "No genuine failure observed; nothing is impaired.",
+    "root_cause": "No genuine incident: the anomaly was transient and has already recovered; no errors, failed runs or SLA breaches were found.",
+    "root_cause_component": null,
+    "root_cause_change": null,
+    "confidence": 0.9,
+    "confidence_label": "high",
+    "affected_components": [],
+    "supporting_evidence_ids": [
+      "E6",
+      "E7",
+      "E8",
+      "E10",
+      "E12",
+      "E14",
+      "E17",
+      "E18",
+      "E19",
+      "E20",
+      "E21",
+      "E22"
+    ],
+    "missing_evidence": [],
+    "agent_recommended_decision": "approve"
+  },
+  "remediation": {
+    "action": "No remediation required. Keep the alert open for one observation window, then close it; consider raising the alert threshold or requiring a longer sustained duration.",
+    "strategy": "observe",
+    "target_components": [
+      "ingest-orders"
+    ],
+    "justification": "Evidence E6, E7, E8, E10, E12, E14, E17, E18 shows the metric recovered, runs succeed, no errors and SLAs met.",
+    "proposed_changes": [
+      {
+        "kind": "none",
+        "target": "-",
+        "description": "No change proposed",
+        "diff": "",
+        "applied": false
+      }
+    ],
+    "risks": [
+      "The anomaly may recur; monitoring remains in place"
+    ],
+    "impact_if_applied": "None.",
+    "validation": [
+      "Confirm the alert does not re-fire in the next 2 observation windows"
+    ],
+    "rollback": [
+      "Not applicable"
+    ],
+    "executed": false,
+    "notice": "PROPOSED ONLY - NOT EXECUTED. k8s-copilot is read-only and never applies changes."
+  },
+  "allowed_decisions": [
+    "approve",
+    "reject",
+    "request_further_investigation"
+  ],
+  "decision": null
+}

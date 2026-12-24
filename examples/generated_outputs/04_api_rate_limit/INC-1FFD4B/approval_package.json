@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "package_id": "PKG-INC-1FFD4B",
+  "incident_id": "INC-1FFD4B",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "executed": false,
+  "execution_notice": "No change has been executed. Even after approval, k8s-copilot does not apply remediation; a human operator applies it through the normal change process.",
+  "diagnosis_summary": {
+    "summary": "INC-1FFD4B: API rate limit or dependency throttling at ingest-payments; severity P2; confidence 0.95 (high). Upstream API throttling: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api (x4, first 20",
+    "verdict": "incident",
+    "failure_class": "api_rate_limit_dependency",
+    "severity": "P2",
+    "severity_justification": "P2 (score 13/20): highest criticality 4/5 at ingest-payments; 1 downstream dependency impacted; SLA breached on raw.payments; disruption ongoing for ~70 min.",
+    "root_cause": "ingest-payments is throttled (HTTP 429) by its upstream API because its request rate exceeds the allowed quota. Change CHG-204 (Increase ingest-payments concurrency to speed up backfill (max_concurrency: 4 -> 32)) at 2026-12-24T04:40:00Z preceded the first failure.",
+    "root_cause_component": "ingest-payments",
+    "root_cause_change": "CHG-204",
+    "confidence": 0.95,
+    "confidence_label": "high",
+    "affected_components": [
+      "ingest-payments",
+      "raw.payments"
+    ],
+    "supporting_evidence_ids": [
+      "E1",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E12",
+      "E16"
+    ],
+    "missing_evidence": [],
+    "agent_recommended_decision": "approve"
+  },
+  "remediation": {
+    "action": "Reduce request concurrency back under the quota and add backoff on 429",
+    "strategy": "revert_change",
+    "target_components": [
+      "ingest-payments",
+      "ingest-payments"
+    ],
+    "justification": "ingest-payments is throttled (HTTP 429) by its upstream API because its request rate exceeds the allowed quota. Change CHG-204 (Increase ingest-payments concurrency to speed up backfill (max_concurrency: 4 -> 32)) at 2026-12-24T04:40:00Z preceded the first failure. Supported by evidence E1, E6, E7, E8, E9, E10, E12, E16. This is the smallest change that removes the cause rather than the symptom.",
+    "proposed_changes": [
+      {
+        "kind": "config_change",
+        "target": "configs/ingest-payments.json",
+        "description": "Restore max_concurrency from '32' back to '4' (reverts change CHG-204: Increase ingest-payments concurrency to speed up backfill)",
+        "diff": "--- a/configs/ingest-payments.json\n+++ b/configs/ingest-payments.json\n@@ -1,5 +1,5 @@\n {\n   \"runtime\": \"dataflow\",\n-  \"max_concurrency\": 32,\n+  \"max_concurrency\": 4,\n   \"secret_ref\": \"payments-gateway-api-key\",\n   \"secret_version\": 7,\n",
+        "applied": false
+      }
+    ],
+    "risks": [
+      "Lower concurrency lengthens ingestion time",
+      "Quota increase requests have lead time",
+      "Reverting CHG-204 also reverts its stated intent: Increase ingest-payments concurrency to speed up backfill"
+    ],
+    "impact_if_applied": "Throttling stops; ingestion catches up after backoff window.",
+    "validation": [
+      "Run with the restored setting and confirm 429 count returns to baseline",
+      "Check Retry-After honoured"
+    ],
+    "rollback": [
+      "Re-apply the higher concurrency after the quota is raised"
+    ],
+    "executed": false,
+    "notice": "PROPOSED ONLY - NOT EXECUTED. k8s-copilot is read-only and never applies changes."
+  },
+  "allowed_decisions": [
+    "approve",
+    "reject",
+    "request_further_investigation"
+  ],
+  "decision": null
+}

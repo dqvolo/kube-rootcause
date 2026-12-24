@@ -1,0 +1,93 @@
+{
+ "id": "schema_change",
+ "failure_class": "schema_change",
+ "title": "Schema or data-contract change",
+ "description": "An upstream producer changed a table/field contract and a downstream consumer still expects the old one.",
+ "signatures": [
+  {
+   "regex": "(?i)unrecognized name:?\\s*[`'\"]?(?P<col>\\w+)",
+   "weight": 0.3
+  },
+  {
+   "regex": "(?i)column [`'\"]?(?P<col>\\w+)[`'\"]? (?:not found|does not exist|is missing)",
+   "weight": 0.3
+  },
+  {
+   "regex": "(?i)no such column:?\\s*(?P<col>\\w+)",
+   "weight": 0.3
+  },
+  {
+   "regex": "(?i)(?:missing|unknown|unexpected) (?:field|column|key)s?:?\\s*[`'\"]?(?P<col>\\w+)",
+   "weight": 0.25
+  },
+  {
+   "regex": "(?i)schema (?:mismatch|violation|drift)",
+   "weight": 0.2
+  }
+ ],
+ "statement": "A schema/data-contract change upstream made <<col>> unavailable to <<origin>>",
+ "root_cause_template": "A change to an upstream data contract (<<change_summary>>) removed or renamed \"<<col>>\"; <<origin>> still references \"<<col>>\" and fails. Registry diff: <<schema_diff>>.",
+ "verify": [
+  {
+   "foreach": "upstream_tables",
+   "requires": [
+    "col"
+   ],
+   "tool": "get_schema",
+   "id": "schema_diff",
+   "supports": [
+    {
+     "weight": 0.55,
+     "note": "schema registry shows the column was removed",
+     "regex": "removed columns:[^;]*\\b<<col>>\\b"
+    }
+   ],
+   "refutes": [
+    {
+     "weight": 0.1,
+     "note": "no column removal in registry",
+     "regex": "removed columns: none;"
+    }
+   ],
+   "reason": "Check whether the missing column was removed/renamed in the schema registry",
+   "args": {
+    "component": "<<table>>"
+   }
+  },
+  {
+   "id": "upstream_changes",
+   "args": {
+    "hours": 24
+   },
+   "supports": [
+    {
+     "weight": 0.2,
+     "note": "upstream release mentions a contract change",
+     "regex": "\\[(?:deploy|release|schema)\\][^\\n]*(?:renam|remov|drop|schema|field|column|contract|breaking)"
+    }
+   ],
+   "reason": "Look for deploys/releases of upstream producers around the failure time",
+   "tool": "get_recent_changes",
+   "scope": "upstream_or_origin"
+  }
+ ],
+ "remediation": {
+  "action": "Update the consumer to the new upstream contract (and agree a versioned contract with the producer)",
+  "rollback": [
+   "Revert the SQL change (single commit) - the previous version fails only while the upstream contract is renamed",
+   "If the producer rolls back its release, revert both together"
+  ],
+  "strategy": "schema_adapt",
+  "risks": [
+   "Renaming alone assumes the new column has identical semantics/units - confirm with the producer team",
+   "Other consumers of the same table may have the same latent break",
+   "Backfill of the failed window will consume warehouse slots"
+  ],
+  "impact": "Restores the transformation and downstream freshness once re-run; no data loss expected, backfill needed for the missed window.",
+  "validation": [
+   "Run the corrected SQL in dry-run/preview mode against the current table schema",
+   "Re-run the failed pipeline for the missed window and compare row counts to the previous day",
+   "Confirm freshness SLA metrics recover and alerts auto-resolve"
+  ]
+ }
+}

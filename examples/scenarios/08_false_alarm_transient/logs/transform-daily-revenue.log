@@ -1,0 +1,18 @@
+2026-12-23T22:24:00Z INFO  heartbeat ok (transform-daily-revenue)
+2026-12-23T22:52:00Z INFO  heartbeat ok (transform-daily-revenue)
+2026-12-23T22:54:00Z WARN  table scan larger than usual for partition
+2026-12-23T23:23:00Z INFO  heartbeat ok (transform-daily-revenue)
+2026-12-23T23:52:00Z INFO  heartbeat ok (transform-daily-revenue)
+2026-12-24T00:23:00Z INFO  heartbeat ok (transform-daily-revenue)
+2026-12-24T00:54:00Z INFO  heartbeat ok (transform-daily-revenue)
+2026-12-24T01:24:00Z INFO  heartbeat ok (transform-daily-revenue)
+2026-12-24T01:58:00Z INFO  heartbeat ok (transform-daily-revenue)
+2026-12-24T02:21:00Z INFO  heartbeat ok (transform-daily-revenue)
+2026-12-24T02:45:00Z WARN  query used 82% of slot quota
+2026-12-24T03:00:00Z INFO  heartbeat ok (transform-daily-revenue)
+2026-12-24T03:28:00Z INFO  heartbeat ok (transform-daily-revenue)
+2026-12-24T03:55:00Z INFO  heartbeat ok (transform-daily-revenue)
+2026-12-24T04:28:00Z INFO  heartbeat ok (transform-daily-revenue)
+2026-12-24T05:00:00Z INFO  heartbeat ok (transform-daily-revenue)
+2026-12-24T05:21:00Z INFO  heartbeat ok (transform-daily-revenue)
+2026-12-24T05:58:00Z INFO  heartbeat ok (transform-daily-revenue)

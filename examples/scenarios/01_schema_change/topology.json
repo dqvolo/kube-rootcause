@@ -1,0 +1,188 @@
+{
+ "components": {
+  "mobile-app": {
+   "type": "client",
+   "criticality": 3,
+   "owner": "mobile-team",
+   "depends_on": [],
+   "aliases": [
+    "mobile app"
+   ],
+   "description": "Customer mobile app (iOS/Android)",
+   "business_impact": "Order capture on mobile"
+  },
+  "orders-api": {
+   "type": "service",
+   "criticality": 4,
+   "owner": "commerce-team",
+   "depends_on": [
+    "mobile-app"
+   ],
+   "aliases": [
+    "orders service"
+   ],
+   "description": "Orders microservice (Cloud Run)",
+   "business_impact": "Order capture"
+  },
+  "payments-gateway-api": {
+   "type": "external_api",
+   "criticality": 4,
+   "owner": "vendor",
+   "depends_on": [],
+   "aliases": [
+    "payments gateway"
+   ],
+   "description": "Third-party payment processor API",
+   "business_impact": "Payment authorisation data"
+  },
+  "warehouse": {
+   "type": "platform",
+   "criticality": 5,
+   "owner": "platform-team",
+   "depends_on": [],
+   "aliases": [
+    "bigquery",
+    "data warehouse"
+   ],
+   "description": "Managed analytical warehouse (BigQuery-like)",
+   "business_impact": "All analytics and reporting"
+  },
+  "orders-topic": {
+   "type": "pubsub",
+   "criticality": 3,
+   "owner": "data-platform",
+   "depends_on": [
+    "orders-api"
+   ],
+   "aliases": [
+    "orders topic",
+    "pubsub"
+   ],
+   "description": "Pub/Sub topic carrying order events",
+   "business_impact": "Order event transport"
+  },
+  "ingest-orders": {
+   "type": "pipeline",
+   "criticality": 4,
+   "sla_minutes": 30,
+   "owner": "data-platform",
+   "depends_on": [
+    "orders-topic",
+    "warehouse"
+   ],
+   "aliases": [
+    "orders ingestion",
+    "ingest orders"
+   ],
+   "description": "Dataflow job loading orders into raw.orders",
+   "business_impact": "Fresh order data for finance"
+  },
+  "ingest-payments": {
+   "type": "pipeline",
+   "criticality": 4,
+   "sla_minutes": 30,
+   "owner": "data-platform",
+   "depends_on": [
+    "payments-gateway-api",
+    "warehouse"
+   ],
+   "aliases": [
+    "payments ingestion",
+    "ingest payments"
+   ],
+   "description": "Dataflow job pulling payments from the gateway into raw.payments",
+   "business_impact": "Fresh payment data for finance"
+  },
+  "raw.orders": {
+   "type": "table",
+   "criticality": 4,
+   "sla_minutes": 60,
+   "owner": "data-platform",
+   "depends_on": [
+    "ingest-orders"
+   ],
+   "aliases": [
+    "raw orders"
+   ],
+   "description": "Raw orders table",
+   "business_impact": "Source of truth for orders"
+  },
+  "raw.payments": {
+   "type": "table",
+   "criticality": 4,
+   "sla_minutes": 60,
+   "owner": "data-platform",
+   "depends_on": [
+    "ingest-payments"
+   ],
+   "aliases": [
+    "raw payments"
+   ],
+   "description": "Raw payments table",
+   "business_impact": "Source of truth for payments"
+  },
+  "transform-daily-revenue": {
+   "type": "pipeline",
+   "criticality": 5,
+   "sla_minutes": 90,
+   "owner": "analytics-eng",
+   "depends_on": [
+    "raw.orders",
+    "raw.payments",
+    "warehouse"
+   ],
+   "aliases": [
+    "daily revenue transform",
+    "revenue transform",
+    "transform job"
+   ],
+   "description": "Airflow DAG running the daily revenue SQL/Python transformation",
+   "business_impact": "Builds the revenue mart used for finance close"
+  },
+  "mart.daily_revenue": {
+   "type": "table",
+   "criticality": 5,
+   "sla_minutes": 120,
+   "owner": "analytics-eng",
+   "depends_on": [
+    "transform-daily-revenue"
+   ],
+   "aliases": [
+    "daily revenue mart",
+    "revenue mart"
+   ],
+   "description": "Curated daily revenue mart",
+   "business_impact": "Revenue KPIs"
+  },
+  "revenue-dashboard": {
+   "type": "dashboard",
+   "criticality": 4,
+   "sla_minutes": 60,
+   "owner": "analytics-eng",
+   "depends_on": [
+    "mart.daily_revenue"
+   ],
+   "aliases": [
+    "dashboard",
+    "revenue dashboard"
+   ],
+   "description": "Executive revenue dashboard (BI)",
+   "business_impact": "Executives monitor daily revenue"
+  },
+  "finance-report": {
+   "type": "report",
+   "criticality": 5,
+   "sla_minutes": 120,
+   "owner": "finance-eng",
+   "depends_on": [
+    "mart.daily_revenue"
+   ],
+   "aliases": [
+    "finance report",
+    "cfo report"
+   ],
+   "description": "Daily finance close report emailed to the CFO at 08:00",
+   "business_impact": "Daily finance close and regulatory reporting"
+  }
+ }
+}

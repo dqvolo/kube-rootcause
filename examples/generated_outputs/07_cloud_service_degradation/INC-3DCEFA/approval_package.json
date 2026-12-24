@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "package_id": "PKG-INC-3DCEFA",
+  "incident_id": "INC-3DCEFA",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "executed": false,
+  "execution_notice": "No change has been executed. Even after approval, k8s-copilot does not apply remediation; a human operator applies it through the normal change process.",
+  "diagnosis_summary": {
+    "summary": "INC-3DCEFA: Cloud / managed service degradation at warehouse; severity P2; confidence 0.95 (high). 503 Service Unavailable: backendError in us-central1 (x4, first 2026-12-24T04:52:00Z, last 2026-12-24T05:48:00",
+    "verdict": "incident",
+    "failure_class": "cloud_service_degradation",
+    "severity": "P2",
+    "severity_justification": "P2 (score 15/20): highest criticality 5/5 at warehouse; 4 downstream dependencies impacted; no SLA breach observed; disruption ongoing for ~68 min.",
+    "root_cause": "The managed service warehouse is degraded (provider status: warehouse degraded since 2026-12-24T04:50:00Z - Elevated 503 UNAVAILABLE errors in us-central1 (ongoing)); dependants fail with 503/UNAVAILABLE and no local change correlates.",
+    "root_cause_component": "warehouse",
+    "root_cause_change": null,
+    "confidence": 0.95,
+    "confidence_label": "high",
+    "affected_components": [
+      "ingest-orders",
+      "transform-daily-revenue",
+      "warehouse",
+      "ingest-payments",
+      "mart.daily_revenue"
+    ],
+    "supporting_evidence_ids": [
+      "E1",
+      "E2",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E14",
+      "E15",
+      "E16",
+      "E21",
+      "E27",
+      "E34",
+      "E35",
+      "E36",
+      "E37",
+      "E42",
+      "E49",
+      "E50"
+    ],
+    "missing_evidence": [],
+    "agent_recommended_decision": "approve"
+  },
+  "remediation": {
+    "action": "Monitor the provider incident; do not change platform code. Pause/retry pipelines and backfill after recovery",
+    "strategy": "provider_wait",
+    "target_components": [
+      "warehouse",
+      "ingest-orders"
+    ],
+    "justification": "The managed service warehouse is degraded (provider status: warehouse degraded since 2026-12-24T04:50:00Z - Elevated 503 UNAVAILABLE errors in us-central1 (ongoing)); dependants fail with 503/UNAVAILABLE and no local change correlates. Supported by evidence E1, E2, E8, E9, E10, E11, E14, E15. This is the smallest change that removes the cause rather than the symptom.",
+    "proposed_changes": [
+      {
+        "kind": "process",
+        "target": "warehouse",
+        "description": "No platform change. Track the provider incident, pause non-critical backfills, re-run failed jobs after recovery",
+        "diff": "",
+        "applied": false
+      }
+    ],
+    "risks": [
+      "Prolonged outage may breach reporting SLAs - notify finance stakeholders",
+      "Backfill load right after recovery can re-trigger throttling"
+    ],
+    "impact_if_applied": "No platform change required; ingestion and transforms catch up automatically after recovery.",
+    "validation": [
+      "Provider status shows resolved",
+      "Re-run failed runs and confirm success",
+      "Verify freshness metrics recover"
+    ],
+    "rollback": [
+      "Not applicable - no change is applied"
+    ],
+    "executed": false,
+    "notice": "PROPOSED ONLY - NOT EXECUTED. k8s-copilot is read-only and never applies changes."
+  },
+  "allowed_decisions": [
+    "approve",
+    "reject",
+    "request_further_investigation"
+  ],
+  "decision": null
+}

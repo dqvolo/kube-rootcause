@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "package_id": "PKG-INC-1FFD4B",
+  "incident_id": "INC-1FFD4B",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "executed": false,
+  "execution_notice": "No change has been executed. Even after approval, k8s-copilot does not apply remediation; a human operator applies it through the normal change process.",
+  "diagnosis_summary": {
+    "summary": "INC-1FFD4B: Generic investigation strategy (no specialised playbook matched) at transform-daily-revenue; severity P2; confidence 0.07 (low). Worker terminated unexpectedly with internal status code 999",
+    "verdict": "inconclusive",
+    "failure_class": "unclassified",
+    "severity": "P2",
+    "severity_justification": "P2 (score 11/20): highest criticality 5/5 at transform-daily-revenue; 0 downstream dependencies impacted; no SLA breach observed; disruption ongoing for ~60 min.",
+    "root_cause": "UNCONFIRMED (low confidence): UNCLASSIFIED failure at transform-daily-revenue: first error \"Worker terminated unexpectedly with internal status code 999\". The underlying cause is not established by the available evidence.",
+    "root_cause_component": "transform-daily-revenue",
+    "root_cause_change": null,
+    "confidence": 0.07,
+    "confidence_label": "low",
+    "affected_components": [
+      "transform-daily-revenue"
+    ],
+    "supporting_evidence_ids": [],
+    "missing_evidence": [
+      "metrics/transform-daily-revenue.json: not availablemetrics/transform-daily-revenue.json",
+      "logs/transform-daily-revenue.log: not availablelogs/transform-daily-revenue.log"
+    ],
+    "agent_recommended_decision": "request_further_investigation"
+  },
+  "remediation": {
+    "action": "Do NOT apply any change yet. Collect the missing evidence listed below and re-run the investigation (request further investigation).",
+    "strategy": "request_more_evidence",
+    "target_components": [
+      "transform-daily-revenue"
+    ],
+    "justification": "Confidence is only 0.07 (low); the available evidence (none) does not establish the cause. Acting on an unconfirmed diagnosis could worsen the incident.",
+    "proposed_changes": [
+      {
+        "kind": "process",
+        "target": "metrics/transform-daily-revenue.json: not availablemetrics/transform-daily-revenue.json",
+        "description": "Obtain: metrics/transform-daily-revenue.json: not availablemetrics/transform-daily-revenue.json",
+        "diff": "",
+        "applied": false
+      },
+      {
+        "kind": "process",
+        "target": "logs/transform-daily-revenue.log: not availablelogs/transform-daily-revenue.log",
+        "description": "Obtain: logs/transform-daily-revenue.log: not availablelogs/transform-daily-revenue.log",
+        "diff": "",
+        "applied": false
+      }
+    ],
+    "risks": [
+      "Delay in remediation while evidence is gathered",
+      "Pipelines remain failing / stale in the meantime"
+    ],
+    "impact_if_applied": "No system change.",
+    "validation": [
+      "Re-run investigation with the new evidence and compare confidence"
+    ],
+    "rollback": [
+      "Not applicable"
+    ],
+    "executed": false,
+    "notice": "PROPOSED ONLY - NOT EXECUTED. k8s-copilot is read-only and never applies changes."
+  },
+  "allowed_decisions": [
+    "approve",
+    "reject",
+    "request_further_investigation"
+  ],
+  "decision": null
+}

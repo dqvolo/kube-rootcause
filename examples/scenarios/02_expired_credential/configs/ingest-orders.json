@@ -1,0 +1,8 @@
+{
+  "runtime": "dataflow",
+  "machine_type": "n2-standard-4",
+  "memory_limit": "4Gi",
+  "max_concurrency": 8,
+  "disk_gb": 50,
+  "spill_dir": "/var/lib/dataflow/spill"
+}

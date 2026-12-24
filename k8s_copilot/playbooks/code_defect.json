@@ -1,0 +1,74 @@
+{
+ "id": "code_defect",
+ "failure_class": "application_code_defect",
+ "title": "Framework or application-code defect",
+ "description": "An unhandled exception in application/transformation code, typically introduced by a recent commit.",
+ "signatures": [
+  {
+   "regex": "File \"(?P<file>[\\w/\\.\\-]+\\.py)\", line (?P<line>\\d+)",
+   "weight": 0.3
+  },
+  {
+   "regex": "(?i)(?:ZeroDivisionError|NullPointerException|TypeError|KeyError|AttributeError|IndexError|ValueError|AssertionError|unhandled exception)",
+   "weight": 0.3
+  }
+ ],
+ "statement": "A defect in the code of <<origin>> raises an unhandled exception",
+ "root_cause_template": "A code change (<<change_summary>>) introduced a defect in <<file>> that raises an unhandled exception in <<origin>>.",
+ "verify": [
+  {
+   "args": {
+    "hours": 48,
+    "component": "<<origin>>"
+   },
+   "reason": "Was the failing code changed recently?",
+   "supports": [
+    {
+     "weight": 0.3,
+     "note": "recent commit on this component",
+     "regex": "\\[commit\\]"
+    },
+    {
+     "weight": 0.4,
+     "note": "commit touched the file in the stack trace",
+     "regex": "files:[^\\n]*<<file>>"
+    }
+   ],
+   "id": "commits",
+   "tool": "get_recent_changes"
+  },
+  {
+   "id": "read_file",
+   "args": {
+    "path": "<<file>>"
+   },
+   "requires": [
+    "file"
+   ],
+   "supports": [
+    {
+     "weight": 0.1,
+     "note": "code inspected",
+     "regex": "source file"
+    }
+   ],
+   "reason": "Inspect the failing code",
+   "tool": "read_source"
+  }
+ ],
+ "remediation": {
+  "action": "Revert (or hot-fix) the commit that introduced the defect",
+  "rollback": [
+   "Re-apply the reverted commit with the guard added"
+  ],
+  "strategy": "revert_change",
+  "risks": [
+   "Reverting removes any legitimate changes in the same commit"
+  ],
+  "impact": "Pipeline resumes on next run.",
+  "validation": [
+   "Run unit tests including the zero/edge-case input",
+   "Re-run the failed job on the failing input window"
+  ]
+ }
+}

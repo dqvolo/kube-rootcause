@@ -1,0 +1,8 @@
+{
+  "runtime": "dataflow",
+  "max_concurrency": 4,
+  "secret_ref": "payments-gateway-api-key",
+  "secret_version": 7,
+  "secret_expires_at": "2027-01-23T06:00:00Z",
+  "retry_backoff_s": 5
+}

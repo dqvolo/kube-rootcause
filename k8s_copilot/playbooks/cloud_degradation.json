@@ -1,0 +1,64 @@
+{
+ "id": "cloud_degradation",
+ "failure_class": "cloud_service_degradation",
+ "title": "Cloud / managed service degradation",
+ "description": "A managed platform service is unhealthy; many dependants fail without any local change.",
+ "signatures": [
+  {
+   "regex": "(?i)(?:\\b503\\b|service unavailable|backendError|\\bUNAVAILABLE\\b|DEADLINE_EXCEEDED|elevated error|internal error)",
+   "weight": 0.35
+  }
+ ],
+ "statement": "The managed service <<origin>> is degraded and its dependants are failing",
+ "root_cause_template": "The managed service <<origin>> is degraded (<<health_fact>>); dependants fail with 503/UNAVAILABLE and no local change correlates.",
+ "verify": [
+  {
+   "args": {
+    "service": "<<origin>>"
+   },
+   "reason": "Does the provider report an incident for this service?",
+   "supports": [
+    {
+     "weight": 0.6,
+     "note": "provider reports an incident",
+     "regex": "(?i)(?:degraded|elevated|outage|disruption|incident|investigating)"
+    }
+   ],
+   "id": "provider_status",
+   "tool": "get_service_health"
+  },
+  {
+   "args": {
+    "hours": 24,
+    "component": "<<origin>>"
+   },
+   "reason": "A local change would be an alternative explanation",
+   "supports": [
+    {
+     "weight": 0.15,
+     "note": "no local change on the failing service",
+     "regex": "No changes recorded"
+    }
+   ],
+   "id": "no_local_change",
+   "tool": "get_recent_changes"
+  }
+ ],
+ "remediation": {
+  "action": "Monitor the provider incident; do not change platform code. Pause/retry pipelines and backfill after recovery",
+  "rollback": [
+   "Not applicable - no change is applied"
+  ],
+  "strategy": "provider_wait",
+  "risks": [
+   "Prolonged outage may breach reporting SLAs - notify finance stakeholders",
+   "Backfill load right after recovery can re-trigger throttling"
+  ],
+  "impact": "No platform change required; ingestion and transforms catch up automatically after recovery.",
+  "validation": [
+   "Provider status shows resolved",
+   "Re-run failed runs and confirm success",
+   "Verify freshness metrics recover"
+  ]
+ }
+}

@@ -1,0 +1,9 @@
+[
+ {
+  "service": "warehouse",
+  "status": "degraded",
+  "start": "2026-12-24T04:50:00Z",
+  "end": null,
+  "summary": "Elevated 503 UNAVAILABLE errors in us-central1"
+ }
+]

@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "package_id": "PKG-INC-1FFD4B",
+  "incident_id": "INC-1FFD4B",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "executed": false,
+  "execution_notice": "No change has been executed. Even after approval, k8s-copilot does not apply remediation; a human operator applies it through the normal change process.",
+  "diagnosis_summary": {
+    "summary": "INC-1FFD4B: Generic investigation strategy (no specialised playbook matched) at ingest-orders; severity P2; confidence 0.24 (low). Spill write failed: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42' (x4, first ",
+    "verdict": "inconclusive",
+    "failure_class": "unclassified",
+    "severity": "P2",
+    "severity_justification": "P2 (score 13/20): highest criticality 4/5 at ingest-orders; 1 downstream dependency impacted; SLA breached on raw.orders; disruption ongoing for ~60 min.",
+    "root_cause": "UNCONFIRMED (low confidence): UNCLASSIFIED failure at ingest-orders: first error \"Spill write failed: OSError: [Errno 28] No space left on device: '/var/lib/dataflow/spill/part-42' (x4, first 2026-12-24T05:02:00Z, last 2026-12-24T05:50:00Z)\". The underlying cause is not established by the available evidence.",
+    "root_cause_component": "ingest-orders",
+    "root_cause_change": null,
+    "confidence": 0.24,
+    "confidence_label": "low",
+    "affected_components": [
+      "ingest-orders",
+      "raw.orders"
+    ],
+    "supporting_evidence_ids": [
+      "E11"
+    ],
+    "missing_evidence": [],
+    "agent_recommended_decision": "request_further_investigation"
+  },
+  "remediation": {
+    "action": "Do NOT apply any change yet. Collect the missing evidence listed below and re-run the investigation (request further investigation).",
+    "strategy": "request_more_evidence",
+    "target_components": [
+      "ingest-orders"
+    ],
+    "justification": "Confidence is only 0.24 (low); the available evidence (E11) does not establish the cause. Acting on an unconfirmed diagnosis could worsen the incident.",
+    "proposed_changes": [
+      {
+        "kind": "process",
+        "target": "owning team",
+        "description": "Escalate to the component owner with this evidence bundle",
+        "diff": "",
+        "applied": false
+      }
+    ],
+    "risks": [
+      "Delay in remediation while evidence is gathered",
+      "Pipelines remain failing / stale in the meantime"
+    ],
+    "impact_if_applied": "No system change.",
+    "validation": [
+      "Re-run investigation with the new evidence and compare confidence"
+    ],
+    "rollback": [
+      "Not applicable"
+    ],
+    "executed": false,
+    "notice": "PROPOSED ONLY - NOT EXECUTED. k8s-copilot is read-only and never applies changes."
+  },
+  "allowed_decisions": [
+    "approve",
+    "reject",
+    "request_further_investigation"
+  ],
+  "decision": null
+}

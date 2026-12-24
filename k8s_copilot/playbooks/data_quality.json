@@ -1,0 +1,77 @@
+{
+ "id": "data_quality",
+ "failure_class": "data_quality",
+ "title": "Data-quality or unexpected source-data condition",
+ "description": "Pipelines run but the data itself is wrong (nulls, duplicates, out-of-range) because of a source condition.",
+ "signatures": [
+  {
+   "regex": "(?i)(?:null|missing|invalid|duplicate|out of range)[^\\n]{0,60}\\d+(?:\\.\\d+)?\\s?%",
+   "weight": 0.3
+  },
+  {
+   "regex": "(?i)dq check[^\\n]*(?:failed|violat)|data[ -]quality",
+   "weight": 0.3
+  },
+  {
+   "regex": "(?i)metric null_ratio[a-z_]* on",
+   "weight": 0.25
+  }
+ ],
+ "statement": "A source-data condition upstream of <<origin>> is producing invalid values",
+ "root_cause_template": "Invalid data enters at <<origin>>: <<dq_fact>>. <<change_fact>>",
+ "verify": [
+  {
+   "id": "profile",
+   "args": {
+    "component": "<<table>>"
+   },
+   "supports": [
+    {
+     "weight": 0.5,
+     "note": "invalid values concentrate in one source segment",
+     "regex": "nulls concentrate"
+    },
+    {
+     "weight": 0.2,
+     "note": "null ratio above threshold",
+     "regex": "has \\d+(?:\\.\\d+)?% nulls"
+    }
+   ],
+   "foreach": "related_tables",
+   "reason": "Profile null ratios and find where invalid values concentrate",
+   "tool": "profile_table"
+  },
+  {
+   "id": "upstream_releases",
+   "args": {
+    "hours": 24
+   },
+   "supports": [
+    {
+     "weight": 0.25,
+     "note": "producer release near onset",
+     "regex": "\\[(?:release|deploy)\\]"
+    }
+   ],
+   "reason": "Look for producer releases at the time the data degraded",
+   "tool": "get_recent_changes",
+   "scope": "upstream_or_origin"
+  }
+ ],
+ "remediation": {
+  "action": "Quarantine invalid records, add a contract/not-null check, and have the producing team fix or roll back the release",
+  "rollback": [
+   "Disable the new check/quarantine rule"
+  ],
+  "strategy": "data_quality_guard",
+  "risks": [
+   "Quarantining drops rows from reports until fixed - communicate to business users",
+   "A new check may page frequently if thresholds are too tight"
+  ],
+  "impact": "Prevents bad rows reaching marts; corrected data can be backfilled.",
+  "validation": [
+   "Run the new check against the last 24h and confirm it flags the affected segment only",
+   "Backfill corrected rows and compare KPI to 7-day average"
+  ]
+ }
+}

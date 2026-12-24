@@ -1,0 +1,30 @@
+2026-12-23T22:11:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-23T22:34:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-23T22:42:00Z WARN  GC pause 0.9s
+2026-12-23T23:00:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-23T23:12:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-23T23:36:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-23T23:56:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T00:14:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T00:35:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T00:52:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T01:11:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T01:36:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T01:55:00Z WARN  checkpoint took 4.1s
+2026-12-24T01:56:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T02:14:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T02:34:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T02:58:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T03:14:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T03:31:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T04:00:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T04:19:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T04:35:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T04:42:00Z ERROR Worker terminated: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit
+2026-12-24T04:58:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T05:00:00Z ERROR Worker terminated: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit
+2026-12-24T05:15:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T05:20:00Z ERROR Worker terminated: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit
+2026-12-24T05:33:00Z INFO  heartbeat ok (ingest-orders)
+2026-12-24T05:40:00Z ERROR Worker terminated: Container killed: OOMKilled (exit code 137) - working set exceeded 1Gi limit
+2026-12-24T05:51:00Z INFO  heartbeat ok (ingest-orders)

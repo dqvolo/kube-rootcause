@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "package_id": "PKG-INC-3DCEFA",
+  "incident_id": "INC-3DCEFA",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "executed": false,
+  "execution_notice": "No change has been executed. Even after approval, k8s-copilot does not apply remediation; a human operator applies it through the normal change process.",
+  "diagnosis_summary": {
+    "summary": "INC-3DCEFA: Authentication, permission or credential failure at ingest-payments; severity P1; confidence 0.95 (high). Request to payments-gateway-api failed: HTTP 401 Unauthorized: api_key_expired (Authorization: Bearer [REDACTE",
+    "verdict": "incident",
+    "failure_class": "authentication_permission",
+    "severity": "P1",
+    "severity_justification": "P1 (score 19/20): highest criticality 5/5 at mart.daily_revenue; 4 downstream dependencies impacted; SLA breached on mart.daily_revenue, raw.payments, revenue-dashboard, transform-daily-revenue; disruption ongoing for ~160 min.",
+    "root_cause": "ingest-payments is rejected by its upstream with an authentication error because its credential has expired (secret_expires_at=2026-12-24T03:00:00Z [EXPIRED 180 min before now]).",
+    "root_cause_component": "ingest-payments",
+    "root_cause_change": null,
+    "confidence": 0.95,
+    "confidence_label": "high",
+    "affected_components": [
+      "ingest-payments",
+      "revenue-dashboard",
+      "mart.daily_revenue",
+      "transform-daily-revenue",
+      "raw.payments"
+    ],
+    "supporting_evidence_ids": [
+      "E1",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E17",
+      "E43",
+      "E44",
+      "E45"
+    ],
+    "missing_evidence": [],
+    "agent_recommended_decision": "approve"
+  },
+  "remediation": {
+    "action": "Rotate/renew the expired credential and restore automatic rotation",
+    "strategy": "rotate_credential",
+    "target_components": [
+      "ingest-payments",
+      "ingest-payments"
+    ],
+    "justification": "ingest-payments is rejected by its upstream with an authentication error because its credential has expired (secret_expires_at=2026-12-24T03:00:00Z [EXPIRED 180 min before now]). Supported by evidence E1, E8, E9, E10, E11, E17, E43, E44. This is the smallest change that removes the cause rather than the symptom.",
+    "proposed_changes": [
+      {
+        "kind": "config_change",
+        "target": "configs/ingest-payments.json",
+        "description": "Point ingest-payments at the newly rotated secret version of `payments-gateway-api-key` (illustrative placeholder; value is created by the secrets team)",
+        "diff": "--- a/configs/ingest-payments.json\n+++ b/configs/ingest-payments.json\n@@ -3,5 +3,5 @@\n   \"max_concurrency\": 4,\n   \"secret_ref\": \"payments-gateway-api-key\",\n-  \"secret_version\": 7,\n+  \"secret_version\": \"<NEW_VERSION_AFTER_ROTATION>\",\n   \"secret_expires_at\": \"2026-12-24T03:00:00Z\",\n   \"retry_backoff_s\": 5,\n",
+        "applied": false
+      },
+      {
+        "kind": "infrastructure",
+        "target": "payments-gateway-api-key",
+        "description": "Rotate/renew secret `payments-gateway-api-key` in the secret manager (human action), then re-enable automatic rotation and expiry alerting 14 days ahead",
+        "diff": "",
+        "applied": false
+      }
+    ],
+    "risks": [
+      "Rotating a shared key may break other consumers if not coordinated",
+      "Newly issued key must be stored only in the secret manager, never in code or config",
+      "Replay may produce duplicates if the sink is not idempotent"
+    ],
+    "impact_if_applied": "Ingestion resumes immediately after the new secret version is picked up; replay the missed window.",
+    "validation": [
+      "Issue a test call with the new credential in staging/health-check mode",
+      "Confirm HTTP 2xx and records_ingested > 0 after next scheduled run",
+      "Verify freshness SLA recovers"
+    ],
+    "rollback": [
+      "Re-enable previous secret version only if it has not been revoked",
+      "Pause the pipeline to avoid repeated failed calls"
+    ],
+    "executed": false,
+    "notice": "PROPOSED ONLY - NOT EXECUTED. k8s-copilot is read-only and never applies changes."
+  },
+  "allowed_decisions": [
+    "approve",
+    "reject",
+    "request_further_investigation"
+  ],
+  "decision": null
+}

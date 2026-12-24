@@ -1,0 +1,5 @@
+{
+  "schedule": "0 * * * *",
+  "sql_path": "transform/daily_revenue.sql",
+  "timeout_min": 30
+}

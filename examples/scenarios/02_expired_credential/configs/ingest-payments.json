@@ -1,0 +1,10 @@
+{
+  "runtime": "dataflow",
+  "max_concurrency": 4,
+  "secret_ref": "payments-gateway-api-key",
+  "secret_version": 7,
+  "secret_expires_at": "2026-12-24T03:00:00Z",
+  "retry_backoff_s": 5,
+  "api_key": "sk_live_demo999999999999",
+  "owner_email": "ops-lead@shopstream.io"
+}

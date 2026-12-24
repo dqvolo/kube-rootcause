@@ -1,0 +1,13 @@
+{
+ "alerts": [
+  {
+   "id": "A1",
+   "ts": "2026-12-24T05:30:00Z",
+   "component": "transform-daily-revenue",
+   "title": "transform-daily-revenue crashing with unhandled exception",
+   "description": "Python task in transform-daily-revenue failed with ZeroDivisionError.",
+   "severity_hint": "critical",
+   "source": "cloud-monitoring"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "alerts": [
+  {
+   "id": "A1",
+   "ts": "2026-12-24T05:05:00Z",
+   "component": "ingest-orders",
+   "title": "ingest-orders crash-looping (OOMKilled)",
+   "description": "Dataflow worker restarts spiked after container OOMKilled events.",
+   "severity_hint": "critical",
+   "source": "cloud-monitoring"
+  },
+  {
+   "id": "A2",
+   "ts": "2026-12-24T05:35:00Z",
+   "component": "raw.orders",
+   "title": "raw.orders freshness SLA breached",
+   "description": "raw.orders has not received fresh order batches in >60 minutes.",
+   "severity_hint": "warning",
+   "source": "cloud-monitoring"
+  }
+ ]
+}

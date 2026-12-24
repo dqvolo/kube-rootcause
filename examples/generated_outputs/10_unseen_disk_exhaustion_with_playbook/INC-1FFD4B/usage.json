@@ -1,0 +1,13 @@
+{
+  "investigation_seconds": 0.443,
+  "cpu_seconds": 0.219,
+  "peak_memory_mb": 0.6,
+  "model_invocations": 0,
+  "tool_calls": 20,
+  "tool_calls_denied": 0,
+  "tokens_input": 0,
+  "tokens_output": 0,
+  "external_api_calls": 0,
+  "rounds": 1,
+  "models_used": []
+}

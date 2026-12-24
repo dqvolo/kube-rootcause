@@ -1,0 +1,22 @@
+{
+ "alerts": [
+  {
+   "id": "A1",
+   "ts": "2026-12-24T04:30:00Z",
+   "component": "ingest-payments",
+   "title": "Payments ingestion failing with 401 errors",
+   "description": "ingest-payments has produced zero records for over an hour due to authentication failures.",
+   "severity_hint": "critical",
+   "source": "cloud-monitoring"
+  },
+  {
+   "id": "A2",
+   "ts": "2026-12-24T05:15:00Z",
+   "component": "revenue-dashboard",
+   "title": "Revenue dashboard freshness breached SLA",
+   "description": "raw.payments and downstream revenue dashboard are stale.",
+   "severity_hint": "warning",
+   "source": "cloud-monitoring"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "alerts": [
+  {
+   "id": "A1",
+   "ts": "2026-12-24T05:25:00Z",
+   "component": "ingest-orders",
+   "title": "ingest-orders failing with 503 errors",
+   "description": "Multiple load jobs to warehouse are failing with 503 Service Unavailable.",
+   "severity_hint": "critical",
+   "source": "cloud-monitoring"
+  },
+  {
+   "id": "A2",
+   "ts": "2026-12-24T05:30:00Z",
+   "component": "transform-daily-revenue",
+   "title": "transform-daily-revenue failing with 503 errors",
+   "description": "Airflow DAG queries against warehouse returned 503 UNAVAILABLE.",
+   "severity_hint": "critical",
+   "source": "cloud-monitoring"
+  }
+ ]
+}

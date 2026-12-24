@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "package_id": "PKG-INC-1FFD4B",
+  "incident_id": "INC-1FFD4B",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "executed": false,
+  "execution_notice": "No change has been executed. Even after approval, k8s-copilot does not apply remediation; a human operator applies it through the normal change process.",
+  "diagnosis_summary": {
+    "summary": "INC-1FFD4B: Data-quality or unexpected source-data condition at raw.orders (root: mobile-app); severity P3; confidence 0.93 (high). no explicit error message",
+    "verdict": "incident",
+    "failure_class": "data_quality",
+    "severity": "P3",
+    "severity_justification": "P3 (score 9/20): highest criticality 4/5 at raw.orders; 0 downstream dependencies impacted; no SLA breach observed; disruption ongoing for ~100 min.",
+    "root_cause": "Invalid data enters at raw.orders: column currency has 25.0% nulls over 800 rows; nulls concentrate where app_version=5.2.0 (100% of 200 rows null, other groups <= 0%). Change CHG-205 (mobile-app v5.2.0 checkout telemetry update) at 2026-12-24T04:10:00Z preceded the first failure.",
+    "root_cause_component": "mobile-app",
+    "root_cause_change": "CHG-205",
+    "confidence": 0.93,
+    "confidence_label": "high",
+    "affected_components": [
+      "raw.orders"
+    ],
+    "supporting_evidence_ids": [
+      "E1",
+      "E4",
+      "E6",
+      "E7",
+      "E26"
+    ],
+    "missing_evidence": [
+      "warehouse table mart.daily_revenue: not availablewarehouse table mart.daily_revenue"
+    ],
+    "agent_recommended_decision": "approve"
+  },
+  "remediation": {
+    "action": "Quarantine invalid records, add a contract/not-null check, and have the producing team fix or roll back the release",
+    "strategy": "data_quality_guard",
+    "target_components": [
+      "mobile-app",
+      "raw.orders"
+    ],
+    "justification": "Invalid data enters at raw.orders: column currency has 25.0% nulls over 800 rows; nulls concentrate where app_version=5.2.0 (100% of 200 rows null, other groups <= 0%). Change CHG-205 (mobile-app v5.2.0 checkout telemetry update) at 2026-12-24T04:10:00Z preceded the first failure. Supported by evidence E1, E4, E6, E7, E26. This is the smallest change that removes the cause rather than the symptom.",
+    "proposed_changes": [
+      {
+        "kind": "code_patch",
+        "target": "checks/raw_orders_currency_not_null.sql",
+        "description": "Add a not-null contract check on raw.orders.currency and quarantine failing rows",
+        "diff": "--- a/checks/raw_orders_currency_not_null.sql\n+++ b/checks/raw_orders_currency_not_null.sql\n@@ -0,0 +1,5 @@\n+-- proposed data-quality check (NOT applied)\n+SELECT COUNT(*) AS violations\n+FROM raw.orders\n+WHERE currency IS NULL;\n+-- fail the load if violations / total_rows > 0.01\n",
+        "applied": false
+      },
+      {
+        "kind": "process",
+        "target": "app_version",
+        "description": "Source segment app_version=5.2.0 produces 100% null `currency`: ask the producer team to fix or roll back that release",
+        "diff": "",
+        "applied": false
+      },
+      {
+        "kind": "process",
+        "target": "mobile-app",
+        "description": "Roll back or hot-fix CHG-205 (mobile-app v5.2.0 checkout telemetry update) at the producer",
+        "diff": "",
+        "applied": false
+      }
+    ],
+    "risks": [
+      "Quarantining drops rows from reports until fixed - communicate to business users",
+      "A new check may page frequently if thresholds are too tight"
+    ],
+    "impact_if_applied": "Prevents bad rows reaching marts; corrected data can be backfilled.",
+    "validation": [
+      "Run the new check against the last 24h and confirm it flags the affected segment only",
+      "Backfill corrected rows and compare KPI to 7-day average"
+    ],
+    "rollback": [
+      "Disable the new check/quarantine rule"
+    ],
+    "executed": false,
+    "notice": "PROPOSED ONLY - NOT EXECUTED. k8s-copilot is read-only and never applies changes."
+  },
+  "allowed_decisions": [
+    "approve",
+    "reject",
+    "request_further_investigation"
+  ],
+  "decision": null
+}

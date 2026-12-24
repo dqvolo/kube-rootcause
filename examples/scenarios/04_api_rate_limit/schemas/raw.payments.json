@@ -1,0 +1,28 @@
+{
+ "table": "raw.payments",
+ "versions": [
+  {
+   "version": 1,
+   "ts": "2026-11-14T06:00:00Z",
+   "change_id": null,
+   "columns": [
+    {
+     "name": "payment_id",
+     "type": "STRING"
+    },
+    {
+     "name": "order_id",
+     "type": "STRING"
+    },
+    {
+     "name": "amount",
+     "type": "FLOAT64"
+    },
+    {
+     "name": "status",
+     "type": "STRING"
+    }
+   ]
+  }
+ ]
+}

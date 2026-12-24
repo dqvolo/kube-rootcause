@@ -1,0 +1,86 @@
+[
+ {
+  "run_id": "transf-12240010",
+  "start": "2026-12-24T00:10:00Z",
+  "end": "2026-12-24T00:15:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240040",
+  "start": "2026-12-24T00:40:00Z",
+  "end": "2026-12-24T00:45:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240110",
+  "start": "2026-12-24T01:10:00Z",
+  "end": "2026-12-24T01:15:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240140",
+  "start": "2026-12-24T01:40:00Z",
+  "end": "2026-12-24T01:45:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240210",
+  "start": "2026-12-24T02:10:00Z",
+  "end": "2026-12-24T02:15:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240240",
+  "start": "2026-12-24T02:40:00Z",
+  "end": "2026-12-24T02:45:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240310",
+  "start": "2026-12-24T03:10:00Z",
+  "end": "2026-12-24T03:15:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240340",
+  "start": "2026-12-24T03:40:00Z",
+  "end": "2026-12-24T03:45:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "transf-12240410",
+  "start": "2026-12-24T04:10:00Z",
+  "end": "2026-12-24T04:10:25Z",
+  "status": "FAILED",
+  "error": "BadRequest: 400 Unrecognized name: order_total at [5:9]"
+ },
+ {
+  "run_id": "transf-12240440",
+  "start": "2026-12-24T04:40:00Z",
+  "end": "2026-12-24T04:40:25Z",
+  "status": "FAILED",
+  "error": "BadRequest: 400 Unrecognized name: order_total at [5:9]"
+ },
+ {
+  "run_id": "transf-12240510",
+  "start": "2026-12-24T05:10:00Z",
+  "end": "2026-12-24T05:10:25Z",
+  "status": "FAILED",
+  "error": "BadRequest: 400 Unrecognized name: order_total at [5:9]"
+ },
+ {
+  "run_id": "transf-12240540",
+  "start": "2026-12-24T05:40:00Z",
+  "end": "2026-12-24T05:40:25Z",
+  "status": "FAILED",
+  "error": "BadRequest: 400 Unrecognized name: order_total at [5:9]"
+ }
+]

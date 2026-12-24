@@ -1,0 +1,86 @@
+[
+ {
+  "run_id": "ingest-12240250",
+  "start": "2026-12-24T02:50:00Z",
+  "end": "2026-12-24T02:55:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "ingest-12240300",
+  "start": "2026-12-24T03:00:00Z",
+  "end": "2026-12-24T03:05:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "ingest-12240310",
+  "start": "2026-12-24T03:10:00Z",
+  "end": "2026-12-24T03:15:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "ingest-12240320",
+  "start": "2026-12-24T03:20:00Z",
+  "end": "2026-12-24T03:20:25Z",
+  "status": "FAILED",
+  "error": "HTTP 401 Unauthorized: api_key_expired (Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.signature12345)"
+ },
+ {
+  "run_id": "ingest-12240330",
+  "start": "2026-12-24T03:30:00Z",
+  "end": "2026-12-24T03:30:25Z",
+  "status": "FAILED",
+  "error": "HTTP 401 Unauthorized: api_key_expired (Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.signature12345)"
+ },
+ {
+  "run_id": "ingest-12240340",
+  "start": "2026-12-24T03:40:00Z",
+  "end": "2026-12-24T03:40:25Z",
+  "status": "FAILED",
+  "error": "HTTP 401 Unauthorized: api_key_expired (Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.signature12345)"
+ },
+ {
+  "run_id": "ingest-12240350",
+  "start": "2026-12-24T03:50:00Z",
+  "end": "2026-12-24T03:50:25Z",
+  "status": "FAILED",
+  "error": "HTTP 401 Unauthorized: api_key_expired (Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.signature12345)"
+ },
+ {
+  "run_id": "ingest-12240400",
+  "start": "2026-12-24T04:00:00Z",
+  "end": "2026-12-24T04:00:25Z",
+  "status": "FAILED",
+  "error": "HTTP 401 Unauthorized: api_key_expired (Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.signature12345)"
+ },
+ {
+  "run_id": "ingest-12240410",
+  "start": "2026-12-24T04:10:00Z",
+  "end": "2026-12-24T04:10:25Z",
+  "status": "FAILED",
+  "error": "HTTP 401 Unauthorized: api_key_expired (Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.signature12345)"
+ },
+ {
+  "run_id": "ingest-12240420",
+  "start": "2026-12-24T04:20:00Z",
+  "end": "2026-12-24T04:20:25Z",
+  "status": "FAILED",
+  "error": "HTTP 401 Unauthorized: api_key_expired (Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.signature12345)"
+ },
+ {
+  "run_id": "ingest-12240430",
+  "start": "2026-12-24T04:30:00Z",
+  "end": "2026-12-24T04:30:25Z",
+  "status": "FAILED",
+  "error": "HTTP 401 Unauthorized: api_key_expired (Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.signature12345)"
+ },
+ {
+  "run_id": "ingest-12240440",
+  "start": "2026-12-24T04:40:00Z",
+  "end": "2026-12-24T04:40:25Z",
+  "status": "FAILED",
+  "error": "HTTP 401 Unauthorized: api_key_expired (Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.signature12345)"
+ }
+]

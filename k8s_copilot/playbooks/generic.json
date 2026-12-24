@@ -1,0 +1,59 @@
+{
+ "id": "generic",
+ "failure_class": "unclassified",
+ "title": "Generic investigation strategy (no specialised playbook matched)",
+ "description": "Fallback used when no failure-class playbook applies: locate the failure frontier, correlate with changes and metrics.",
+ "signatures": [],
+ "statement": "An unclassified failure at <<origin>>: <<first_error>>",
+ "root_cause_template": "UNCLASSIFIED failure at <<origin>>: first error \"<<first_error>>\". The underlying cause is not established by the available evidence.",
+ "verify": [
+  {
+   "args": {
+    "hours": 48,
+    "component": "<<origin>>"
+   },
+   "reason": "Generic: look for a change at the origin",
+   "supports": [
+    {
+     "weight": 0.2,
+     "note": "a change occurred at the origin",
+     "regex": "\\[(?:deploy|config|commit|iam|release)\\]"
+    }
+   ],
+   "id": "recent_changes",
+   "tool": "get_recent_changes"
+  },
+  {
+   "args": {
+    "component": "<<origin>>"
+   },
+   "reason": "Generic: correlate with resource/behaviour metrics",
+   "supports": [],
+   "id": "metrics",
+   "tool": "get_metrics"
+  },
+  {
+   "args": {
+    "component": "<<origin>>"
+   },
+   "reason": "Generic: inspect effective configuration",
+   "supports": [],
+   "id": "config",
+   "tool": "get_config"
+  }
+ ],
+ "remediation": {
+  "action": "No safe automated fix can be proposed; escalate to the owning team with this evidence bundle",
+  "rollback": [
+   "Not applicable"
+  ],
+  "strategy": "manual_investigation",
+  "risks": [
+   "Delay in resolution while cause is established"
+  ],
+  "impact": "None - recommendation is investigative only.",
+  "validation": [
+   "Owner confirms root cause using the missing evidence listed"
+  ]
+ }
+}

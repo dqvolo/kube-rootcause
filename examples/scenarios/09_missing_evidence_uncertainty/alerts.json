@@ -1,0 +1,13 @@
+{
+ "alerts": [
+  {
+   "id": "A1",
+   "ts": "2026-12-24T05:30:00Z",
+   "component": "transform-daily-revenue",
+   "title": "transform-daily-revenue job failed",
+   "description": "Run terminated with opaque internal status code 999.",
+   "severity_hint": "warning",
+   "source": "cloud-monitoring"
+  }
+ ]
+}

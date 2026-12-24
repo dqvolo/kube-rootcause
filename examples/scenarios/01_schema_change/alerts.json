@@ -1,0 +1,31 @@
+{
+ "alerts": [
+  {
+   "id": "A3",
+   "ts": "2026-12-24T04:55:00Z",
+   "component": "transform-daily-revenue",
+   "title": "Daily revenue DAG failing",
+   "description": "Airflow DAG transform-daily-revenue failed on consecutive runs.",
+   "severity_hint": "critical",
+   "source": "cloud-monitoring"
+  },
+  {
+   "id": "A1",
+   "ts": "2026-12-24T05:10:00Z",
+   "component": "revenue-dashboard",
+   "title": "Revenue dashboard data is stale",
+   "description": "revenue-dashboard freshness exceeded the 60-minute SLA.",
+   "severity_hint": "critical",
+   "source": "cloud-monitoring"
+  },
+  {
+   "id": "A2",
+   "ts": "2026-12-24T05:20:00Z",
+   "component": "revenue-dashboard",
+   "title": "Revenue dashboard data is stale",
+   "description": "revenue-dashboard freshness exceeded the 60-minute SLA.",
+   "severity_hint": "critical",
+   "source": "cloud-monitoring"
+  }
+ ]
+}

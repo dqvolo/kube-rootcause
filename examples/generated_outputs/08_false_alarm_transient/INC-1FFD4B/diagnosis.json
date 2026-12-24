@@ -1,0 +1,645 @@
+{
+  "schema_version": "1.0",
+  "incident_id": "INC-1FFD4B",
+  "summary": "FALSE ALARM / transient anomaly: ingest-orders: 0 of last 12 runs not successful; last success: 2026-12-24T06:00:00Z; metric latency_p95_s on ingest-orders: baseline 0.81s, peak 6.5s, latest 0.82s; anomalous (up) from 2026-12-24; no anomalies in metrics of ingest-orders: memory_usage_mb, restart_count, records_ingested, disk_usage_pct",
+  "initial_signals": [
+    {
+      "id": "A1",
+      "ts": "2026-12-24T05:12:00Z",
+      "title": "High p95 latency on ingest-orders",
+      "description": "p95 latency briefly crossed the 4s threshold on ingest-orders.",
+      "component": "ingest-orders",
+      "severity_hint": "warning",
+      "source": "cloud-monitoring",
+      "labels": {}
+    }
+  ],
+  "duplicate_alerts_suppressed": [],
+  "verdict": "false_alarm",
+  "failure_class": "false_alarm",
+  "severity": {
+    "level": "NONE",
+    "score": 0,
+    "factors": {},
+    "justification": "No genuine failure observed; nothing is impaired."
+  },
+  "affected_components": [],
+  "investigation_activities": [
+    "Ingested 1 alert(s) (0 duplicate suppressed); seed components: ingest-orders",
+    "Traced upstream dependencies (4) and downstream consumers (5)",
+    "No hard failure signal (errors, failed runs, SLA breach, unrecovered anomaly) found"
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "tool": "alert_intake",
+      "args": {
+        "alert_id": "A1"
+      },
+      "kind": "alert",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T05:12:00Z",
+      "text": "ALERT A1 [warning] High p95 latency on ingest-orders. p95 latency briefly crossed the 4s threshold on ingest-orders.",
+      "source_ref": "alert:A1",
+      "facts": {
+        "alert_id": "A1",
+        "duplicate": false
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E2",
+      "tool": "get_topology",
+      "args": {
+        "component": "ingest-orders"
+      },
+      "kind": "topology",
+      "component": "ingest-orders",
+      "ts": null,
+      "text": "ingest-orders (pipeline, criticality 4/5, SLA 30 min, owner data-platform). Upstream: orders-topic, warehouse, orders-api, mobile-app. Downstream: raw.orders, transform-daily-revenue, mart.daily_revenue, revenue-dashboard, finance-report. Business role: Fresh order data for finance",
+      "source_ref": "topology.json",
+      "facts": {
+        "upstream": [
+          "orders-topic",
+          "warehouse",
+          "orders-api",
+          "mobile-app"
+        ],
+        "downstream": [
+          "raw.orders",
+          "transform-daily-revenue",
+          "mart.daily_revenue",
+          "revenue-dashboard",
+          "finance-report"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E3",
+      "tool": "get_recent_changes",
+      "args": {
+        "hours": 24
+      },
+      "kind": "change",
+      "component": "revenue-dashboard",
+      "ts": "2026-12-23T22:20:00Z",
+      "text": "CHG-1001 [config] revenue-dashboard at 2026-12-23T22:20:00Z by a***@shopstream.io: dashboard auto-refresh interval changed (refresh_interval_min: 15 -> 10).",
+      "source_ref": "changes.json",
+      "facts": {
+        "id": "CHG-1001",
+        "ts": "2026-12-23T22:20:00Z",
+        "component": "revenue-dashboard",
+        "type": "config",
+        "author": "a***@shopstream.io",
+        "summary": "dashboard auto-refresh interval changed",
+        "field": "refresh_interval_min",
+        "before": 15,
+        "after": 10
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E4",
+      "tool": "get_recent_changes",
+      "args": {
+        "hours": 24
+      },
+      "kind": "change",
+      "component": "orders-api",
+      "ts": "2026-12-24T01:00:00Z",
+      "text": "CHG-1002 [deploy] orders-api at 2026-12-24T01:00:00Z by d***@shopstream.io: orders-api v2.3.9: log formatting tweak. files: api/logging.py.",
+      "source_ref": "changes.json",
+      "facts": {
+        "id": "CHG-1002",
+        "ts": "2026-12-24T01:00:00Z",
+        "component": "orders-api",
+        "type": "deploy",
+        "author": "d***@shopstream.io",
+        "summary": "orders-api v2.3.9: log formatting tweak",
+        "files": [
+          "api/logging.py"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E5",
+      "tool": "get_recent_changes",
+      "args": {
+        "hours": 24
+      },
+      "kind": "change",
+      "component": "finance-report",
+      "ts": "2026-12-24T02:40:00Z",
+      "text": "CHG-1003 [config] finance-report at 2026-12-24T02:40:00Z by f***@shopstream.io: added a recipient to the finance report mailing list (recipients_group: finance-leadership -> finance-leadership).",
+      "source_ref": "changes.json",
+      "facts": {
+        "id": "CHG-1003",
+        "ts": "2026-12-24T02:40:00Z",
+        "component": "finance-report",
+        "type": "config",
+        "author": "f***@shopstream.io",
+        "summary": "added a recipient to the finance report mailing list",
+        "field": "recipients_group",
+        "before": "finance-leadership",
+        "after": "finance-leadership"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E6",
+      "tool": "get_run_history",
+      "args": {
+        "component": "ingest-orders",
+        "limit": 12
+      },
+      "kind": "run",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T05:55:00Z",
+      "text": "ingest-orders: 0 of last 12 runs not successful; last success: 2026-12-24T06:00:00Z",
+      "source_ref": "runs/ingest-orders.json",
+      "facts": {
+        "failed": 0,
+        "total": 12,
+        "last_success": "2026-12-24T06:00:00Z",
+        "latest_status": "SUCCEEDED"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E7",
+      "tool": "get_metrics",
+      "args": {
+        "component": "ingest-orders"
+      },
+      "kind": "metric",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T05:05:00Z",
+      "text": "metric latency_p95_s on ingest-orders: baseline 0.81s, peak 6.5s, latest 0.82s; anomalous (up) from 2026-12-24T05:05:00Z; recovered by now",
+      "source_ref": "metrics/ingest-orders.json#latency_p95_s",
+      "facts": {
+        "metric": "latency_p95_s",
+        "baseline": 0.81,
+        "last": 0.82,
+        "peak": 6.5,
+        "anomalous": true,
+        "anomaly_start": "2026-12-24T05:05:00Z",
+        "recovered": true,
+        "direction": "up"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E8",
+      "tool": "get_metrics",
+      "args": {
+        "component": "ingest-orders"
+      },
+      "kind": "metric",
+      "component": "ingest-orders",
+      "ts": null,
+      "text": "no anomalies in metrics of ingest-orders: memory_usage_mb, restart_count, records_ingested, disk_usage_pct",
+      "source_ref": "metrics/ingest-orders.json",
+      "facts": {
+        "normal": [
+          "memory_usage_mb",
+          "restart_count",
+          "records_ingested",
+          "disk_usage_pct"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E9",
+      "tool": "search_logs",
+      "args": {
+        "component": "ingest-orders",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "ingest-orders",
+      "ts": "2026-12-24T02:45:00Z",
+      "text": "2026-12-24T02:45:00Z WARN ingest-orders: checkpoint took 4.1s",
+      "source_ref": "logs/ingest-orders.log:13",
+      "facts": {
+        "count": 1,
+        "first_ts": "2026-12-24T02:45:00Z",
+        "last_ts": "2026-12-24T02:45:00Z",
+        "level": "WARN",
+        "line": 13
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E10",
+      "tool": "get_metrics",
+      "args": {
+        "component": "orders-topic"
+      },
+      "kind": "metric",
+      "component": "orders-topic",
+      "ts": null,
+      "text": "no anomalies in metrics of orders-topic: backlog_messages",
+      "source_ref": "metrics/orders-topic.json",
+      "facts": {
+        "normal": [
+          "backlog_messages"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E11",
+      "tool": "search_logs",
+      "args": {
+        "component": "orders-topic",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "orders-topic",
+      "ts": "2026-12-24T05:15:00Z",
+      "text": "2026-12-24T05:15:00Z WARN orders-topic: subscription ack latency 180ms",
+      "source_ref": "logs/orders-topic.log:15",
+      "facts": {
+        "count": 1,
+        "first_ts": "2026-12-24T05:15:00Z",
+        "last_ts": "2026-12-24T05:15:00Z",
+        "level": "WARN",
+        "line": 15
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E12",
+      "tool": "get_metrics",
+      "args": {
+        "component": "warehouse"
+      },
+      "kind": "metric",
+      "component": "warehouse",
+      "ts": null,
+      "text": "no anomalies in metrics of warehouse: error_rate_pct, query_latency_p95_s",
+      "source_ref": "metrics/warehouse.json",
+      "facts": {
+        "normal": [
+          "error_rate_pct",
+          "query_latency_p95_s"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E13",
+      "tool": "search_logs",
+      "args": {
+        "component": "warehouse",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "warehouse",
+      "ts": "2026-12-24T03:09:00Z",
+      "text": "2026-12-24T03:09:00Z WARN warehouse: maintenance window announced for next week",
+      "source_ref": "logs/warehouse.log:11",
+      "facts": {
+        "count": 1,
+        "first_ts": "2026-12-24T03:09:00Z",
+        "last_ts": "2026-12-24T03:09:00Z",
+        "level": "WARN",
+        "line": 11
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E14",
+      "tool": "get_metrics",
+      "args": {
+        "component": "orders-api"
+      },
+      "kind": "metric",
+      "component": "orders-api",
+      "ts": null,
+      "text": "no anomalies in metrics of orders-api: request_rate, error_rate_pct",
+      "source_ref": "metrics/orders-api.json",
+      "facts": {
+        "normal": [
+          "request_rate",
+          "error_rate_pct"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E15",
+      "tool": "search_logs",
+      "args": {
+        "component": "orders-api",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "orders-api",
+      "ts": "2026-12-24T01:46:00Z",
+      "text": "2026-12-24T01:46:00Z WARN orders-api: deprecated header X-Legacy-Client used by a caller",
+      "source_ref": "logs/orders-api.log:9",
+      "facts": {
+        "count": 1,
+        "first_ts": "2026-12-24T01:46:00Z",
+        "last_ts": "2026-12-24T01:46:00Z",
+        "level": "WARN",
+        "line": 9
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E16",
+      "tool": "search_logs",
+      "args": {
+        "component": "orders-api",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "orders-api",
+      "ts": "2026-12-24T02:37:00Z",
+      "text": "2026-12-24T02:37:00Z WARN orders-api: slow response 1.4s from metadata service (retry ok)",
+      "source_ref": "logs/orders-api.log:12",
+      "facts": {
+        "count": 1,
+        "first_ts": "2026-12-24T02:37:00Z",
+        "last_ts": "2026-12-24T02:37:00Z",
+        "level": "WARN",
+        "line": 12
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E17",
+      "tool": "get_metrics",
+      "args": {
+        "component": "mobile-app"
+      },
+      "kind": "metric",
+      "component": "mobile-app",
+      "ts": null,
+      "text": "no anomalies in metrics of mobile-app: crash_free_pct",
+      "source_ref": "metrics/mobile-app.json",
+      "facts": {
+        "normal": [
+          "crash_free_pct"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E18",
+      "tool": "get_metrics",
+      "args": {
+        "component": "raw.orders"
+      },
+      "kind": "metric",
+      "component": "raw.orders",
+      "ts": null,
+      "text": "no anomalies in metrics of raw.orders: freshness_minutes, null_ratio_currency",
+      "source_ref": "metrics/raw.orders.json",
+      "facts": {
+        "normal": [
+          "freshness_minutes",
+          "null_ratio_currency"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E19",
+      "tool": "get_metrics",
+      "args": {
+        "component": "transform-daily-revenue"
+      },
+      "kind": "metric",
+      "component": "transform-daily-revenue",
+      "ts": null,
+      "text": "no anomalies in metrics of transform-daily-revenue: duration_s",
+      "source_ref": "metrics/transform-daily-revenue.json",
+      "facts": {
+        "normal": [
+          "duration_s"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E20",
+      "tool": "get_metrics",
+      "args": {
+        "component": "mart.daily_revenue"
+      },
+      "kind": "metric",
+      "component": "mart.daily_revenue",
+      "ts": null,
+      "text": "no anomalies in metrics of mart.daily_revenue: freshness_minutes",
+      "source_ref": "metrics/mart.daily_revenue.json",
+      "facts": {
+        "normal": [
+          "freshness_minutes"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E21",
+      "tool": "get_metrics",
+      "args": {
+        "component": "revenue-dashboard"
+      },
+      "kind": "metric",
+      "component": "revenue-dashboard",
+      "ts": null,
+      "text": "no anomalies in metrics of revenue-dashboard: freshness_minutes, daily_revenue_usd",
+      "source_ref": "metrics/revenue-dashboard.json",
+      "facts": {
+        "normal": [
+          "freshness_minutes",
+          "daily_revenue_usd"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E22",
+      "tool": "get_metrics",
+      "args": {
+        "component": "finance-report"
+      },
+      "kind": "metric",
+      "component": "finance-report",
+      "ts": null,
+      "text": "no anomalies in metrics of finance-report: freshness_minutes",
+      "source_ref": "metrics/finance-report.json",
+      "facts": {
+        "normal": [
+          "freshness_minutes"
+        ]
+      },
+      "suspicious": false
+    }
+  ],
+  "timeline": [
+    {
+      "ts": "2026-12-24T05:12:00Z",
+      "component": "ingest-orders",
+      "event": "ALERT A1 [warning] High p95 latency on ingest-orders. p95 latency briefly crossed the 4s threshold on ingest-orders.",
+      "evidence": [
+        "E1"
+      ]
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "failure_class": "false_alarm",
+      "statement": "The signal is a transient anomaly / noise that already self-recovered; no genuine failure",
+      "component": "ingest-orders",
+      "source": "generic",
+      "status": "supported",
+      "score": 1.0,
+      "supporting": [
+        "E6",
+        "E7",
+        "E8",
+        "E10",
+        "E12",
+        "E14",
+        "E17",
+        "E18",
+        "E19",
+        "E20",
+        "E21",
+        "E22"
+      ],
+      "refuting": [],
+      "linked_change": null,
+      "captures": {},
+      "history": [
+        {
+          "round": 0,
+          "score": 1.0,
+          "status": "supported",
+          "note": "triage"
+        }
+      ]
+    },
+    {
+      "id": "H2",
+      "failure_class": "genuine_failure",
+      "statement": "A genuine failure (errors, failed runs or SLA breach) is occurring",
+      "component": "ingest-orders",
+      "source": "generic",
+      "status": "rejected",
+      "score": 0.0,
+      "supporting": [],
+      "refuting": [
+        "E6",
+        "E7",
+        "E8",
+        "E10",
+        "E12",
+        "E14",
+        "E17",
+        "E18",
+        "E19",
+        "E20",
+        "E21",
+        "E22"
+      ],
+      "linked_change": null,
+      "captures": {},
+      "history": [
+        {
+          "round": 0,
+          "score": 0.0,
+          "status": "rejected",
+          "note": "triage"
+        }
+      ]
+    }
+  ],
+  "upstream_dependencies": [],
+  "downstream_dependencies": [],
+  "root_cause": "No genuine incident: the anomaly was transient and has already recovered; no errors, failed runs or SLA breaches were found.",
+  "root_cause_component": null,
+  "root_cause_change": null,
+  "what_went_wrong": "An alert fired on a short-lived metric deviation.",
+  "where_it_failed": "ingest-orders",
+  "why_it_failed": "Transient condition; current evidence shows normal behaviour.",
+  "how_it_propagated": "No propagation observed to downstream components.",
+  "causal_chain": [],
+  "supporting_evidence_ids": [
+    "E6",
+    "E7",
+    "E8",
+    "E10",
+    "E12",
+    "E14",
+    "E17",
+    "E18",
+    "E19",
+    "E20",
+    "E21",
+    "E22"
+  ],
+  "confidence": 0.9,
+  "confidence_label": "high",
+  "confidence_rationale": [
+    "12 independent observations show normal behaviour now (recovered metrics, successful runs, no error logs)"
+  ],
+  "missing_evidence": [],
+  "limitations": [
+    "Diagnosis is limited to evidence retrievable through the read-only tools; nothing was executed or modified.",
+    "Confidence is a heuristic over evidence quality (support/refutation weights, margin, source diversity, missing sources), not a calibrated probability.",
+    "Playbook signatures cover the registered failure classes; other classes fall back to the generic strategy.",
+    "A transient anomaly may recur; consider alert-threshold tuning."
+  ],
+  "assumptions": [
+    "Clocks across components are synchronised (UTC).",
+    "Change records (deploy/config/commit/IAM) are complete for the look-back window."
+  ],
+  "security_findings": [
+    "E3: 1 secret/PII value(s) redacted (email)",
+    "E4: 1 secret/PII value(s) redacted (email)",
+    "E5: 1 secret/PII value(s) redacted (email)"
+  ],
+  "executive_summary": "",
+  "usage": {
+    "investigation_seconds": 0.922,
+    "cpu_seconds": 0.188,
+    "peak_memory_mb": 0.61,
+    "model_invocations": 0,
+    "tool_calls": 17,
+    "tool_calls_denied": 0,
+    "tokens_input": 0,
+    "tokens_output": 0,
+    "external_api_calls": 0,
+    "rounds": 0,
+    "models_used": []
+  }
+}

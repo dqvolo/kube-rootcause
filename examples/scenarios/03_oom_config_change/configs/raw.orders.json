@@ -1,0 +1,4 @@
+{
+  "partition": "created_at",
+  "retention_days": 400
+}

@@ -1,0 +1,86 @@
+[
+ {
+  "run_id": "ingest-12240400",
+  "start": "2026-12-24T04:00:00Z",
+  "end": "2026-12-24T04:05:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "ingest-12240410",
+  "start": "2026-12-24T04:10:00Z",
+  "end": "2026-12-24T04:15:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "ingest-12240420",
+  "start": "2026-12-24T04:20:00Z",
+  "end": "2026-12-24T04:25:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "ingest-12240430",
+  "start": "2026-12-24T04:30:00Z",
+  "end": "2026-12-24T04:35:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "ingest-12240440",
+  "start": "2026-12-24T04:40:00Z",
+  "end": "2026-12-24T04:45:00Z",
+  "status": "SUCCEEDED",
+  "error": null
+ },
+ {
+  "run_id": "ingest-12240450",
+  "start": "2026-12-24T04:50:00Z",
+  "end": "2026-12-24T04:50:25Z",
+  "status": "FAILED",
+  "error": "HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api"
+ },
+ {
+  "run_id": "ingest-12240500",
+  "start": "2026-12-24T05:00:00Z",
+  "end": "2026-12-24T05:00:25Z",
+  "status": "FAILED",
+  "error": "HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api"
+ },
+ {
+  "run_id": "ingest-12240510",
+  "start": "2026-12-24T05:10:00Z",
+  "end": "2026-12-24T05:10:25Z",
+  "status": "FAILED",
+  "error": "HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api"
+ },
+ {
+  "run_id": "ingest-12240520",
+  "start": "2026-12-24T05:20:00Z",
+  "end": "2026-12-24T05:20:25Z",
+  "status": "FAILED",
+  "error": "HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api"
+ },
+ {
+  "run_id": "ingest-12240530",
+  "start": "2026-12-24T05:30:00Z",
+  "end": "2026-12-24T05:30:25Z",
+  "status": "FAILED",
+  "error": "HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api"
+ },
+ {
+  "run_id": "ingest-12240540",
+  "start": "2026-12-24T05:40:00Z",
+  "end": "2026-12-24T05:40:25Z",
+  "status": "FAILED",
+  "error": "HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api"
+ },
+ {
+  "run_id": "ingest-12240550",
+  "start": "2026-12-24T05:50:00Z",
+  "end": "2026-12-24T05:50:25Z",
+  "status": "FAILED",
+  "error": "HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api"
+ }
+]

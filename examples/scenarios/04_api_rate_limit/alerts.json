@@ -1,0 +1,13 @@
+{
+ "alerts": [
+  {
+   "id": "A1",
+   "ts": "2026-12-24T05:20:00Z",
+   "component": "ingest-payments",
+   "title": "High HTTP 429 rate on ingest-payments",
+   "description": "ingest-payments is being rate limited by payments-gateway-api.",
+   "severity_hint": "critical",
+   "source": "cloud-monitoring"
+  }
+ ]
+}

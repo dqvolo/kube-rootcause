@@ -1,0 +1,888 @@
+{
+  "schema_version": "1.0",
+  "incident_id": "INC-1FFD4B",
+  "summary": "INC-1FFD4B: API rate limit or dependency throttling at ingest-payments; severity P2; confidence 0.95 (high). Upstream API throttling: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api (x4, first 20",
+  "initial_signals": [
+    {
+      "id": "A1",
+      "ts": "2026-12-24T05:20:00Z",
+      "title": "High HTTP 429 rate on ingest-payments",
+      "description": "ingest-payments is being rate limited by payments-gateway-api.",
+      "component": "ingest-payments",
+      "severity_hint": "critical",
+      "source": "cloud-monitoring",
+      "labels": {}
+    }
+  ],
+  "duplicate_alerts_suppressed": [],
+  "verdict": "incident",
+  "failure_class": "api_rate_limit_dependency",
+  "severity": {
+    "level": "P2",
+    "score": 13,
+    "factors": {
+      "max_component_criticality": "4/5 (ingest-payments) -> +8",
+      "affected_downstream_dependencies": "1 (raw.payments) -> +1",
+      "sla_violations": "1 (raw.payments) -> +3",
+      "disruption_duration_minutes": "70 -> +1",
+      "business_impact": [
+        "ingest-payments: Fresh payment data for finance",
+        "raw.payments: Source of truth for payments"
+      ]
+    },
+    "justification": "P2 (score 13/20): highest criticality 4/5 at ingest-payments; 1 downstream dependency impacted; SLA breached on raw.payments; disruption ongoing for ~70 min."
+  },
+  "affected_components": [
+    "ingest-payments",
+    "raw.payments"
+  ],
+  "investigation_activities": [
+    "Ingested 1 alert(s) (0 duplicate suppressed); seed components: ingest-payments",
+    "Traced upstream dependencies (2) and downstream consumers (5)",
+    "Failure frontier (earliest/most-upstream abnormal component): ingest-payments",
+    "Verified H2 (unclassified) via get_recent_changes: Generic: look for a change at the origin",
+    "Verified H2 (unclassified) via get_metrics: Generic: correlate with resource/behaviour metrics",
+    "Verified H2 (unclassified) via get_config: Generic: inspect effective configuration",
+    "Verified H1 (api_rate_limit_dependency) via get_recent_changes: Did a config change raise concurrency / request volume?",
+    "Verified H1 (api_rate_limit_dependency) via get_metrics: Check 429 counters and request rate",
+    "Verified H1 (api_rate_limit_dependency) via get_service_health: Rule out a provider outage"
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "tool": "alert_intake",
+      "args": {
+        "alert_id": "A1"
+      },
+      "kind": "alert",
+      "component": "ingest-payments",
+      "ts": "2026-12-24T05:20:00Z",
+      "text": "ALERT A1 [critical] High HTTP 429 rate on ingest-payments. ingest-payments is being rate limited by payments-gateway-api.",
+      "source_ref": "alert:A1",
+      "facts": {
+        "alert_id": "A1",
+        "duplicate": false
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E2",
+      "tool": "get_topology",
+      "args": {
+        "component": "ingest-payments"
+      },
+      "kind": "topology",
+      "component": "ingest-payments",
+      "ts": null,
+      "text": "ingest-payments (pipeline, criticality 4/5, SLA 30 min, owner data-platform). Upstream: payments-gateway-api, warehouse. Downstream: raw.payments, transform-daily-revenue, mart.daily_revenue, revenue-dashboard, finance-report. Business role: Fresh payment data for finance",
+      "source_ref": "topology.json",
+      "facts": {
+        "upstream": [
+          "payments-gateway-api",
+          "warehouse"
+        ],
+        "downstream": [
+          "raw.payments",
+          "transform-daily-revenue",
+          "mart.daily_revenue",
+          "revenue-dashboard",
+          "finance-report"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E3",
+      "tool": "get_recent_changes",
+      "args": {
+        "hours": 24
+      },
+      "kind": "change",
+      "component": "revenue-dashboard",
+      "ts": "2026-12-23T22:20:00Z",
+      "text": "CHG-1001 [config] revenue-dashboard at 2026-12-23T22:20:00Z by a***@shopstream.io: dashboard auto-refresh interval changed (refresh_interval_min: 15 -> 10).",
+      "source_ref": "changes.json",
+      "facts": {
+        "id": "CHG-1001",
+        "ts": "2026-12-23T22:20:00Z",
+        "component": "revenue-dashboard",
+        "type": "config",
+        "author": "a***@shopstream.io",
+        "summary": "dashboard auto-refresh interval changed",
+        "field": "refresh_interval_min",
+        "before": 15,
+        "after": 10
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E4",
+      "tool": "get_recent_changes",
+      "args": {
+        "hours": 24
+      },
+      "kind": "change",
+      "component": "orders-api",
+      "ts": "2026-12-24T01:00:00Z",
+      "text": "CHG-1002 [deploy] orders-api at 2026-12-24T01:00:00Z by d***@shopstream.io: orders-api v2.3.9: log formatting tweak. files: api/logging.py.",
+      "source_ref": "changes.json",
+      "facts": {
+        "id": "CHG-1002",
+        "ts": "2026-12-24T01:00:00Z",
+        "component": "orders-api",
+        "type": "deploy",
+        "author": "d***@shopstream.io",
+        "summary": "orders-api v2.3.9: log formatting tweak",
+        "files": [
+          "api/logging.py"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E5",
+      "tool": "get_recent_changes",
+      "args": {
+        "hours": 24
+      },
+      "kind": "change",
+      "component": "finance-report",
+      "ts": "2026-12-24T02:40:00Z",
+      "text": "CHG-1003 [config] finance-report at 2026-12-24T02:40:00Z by f***@shopstream.io: added a recipient to the finance report mailing list (recipients_group: finance-leadership -> finance-leadership).",
+      "source_ref": "changes.json",
+      "facts": {
+        "id": "CHG-1003",
+        "ts": "2026-12-24T02:40:00Z",
+        "component": "finance-report",
+        "type": "config",
+        "author": "f***@shopstream.io",
+        "summary": "added a recipient to the finance report mailing list",
+        "field": "recipients_group",
+        "before": "finance-leadership",
+        "after": "finance-leadership"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E6",
+      "tool": "get_recent_changes",
+      "args": {
+        "hours": 24
+      },
+      "kind": "change",
+      "component": "ingest-payments",
+      "ts": "2026-12-24T04:40:00Z",
+      "text": "CHG-204 [config] ingest-payments at 2026-12-24T04:40:00Z by d***@shopstream.io: Increase ingest-payments concurrency to speed up backfill (max_concurrency: 4 -> 32).",
+      "source_ref": "changes.json",
+      "facts": {
+        "id": "CHG-204",
+        "ts": "2026-12-24T04:40:00Z",
+        "component": "ingest-payments",
+        "type": "config",
+        "author": "d***@shopstream.io",
+        "summary": "Increase ingest-payments concurrency to speed up backfill",
+        "field": "max_concurrency",
+        "before": 4,
+        "after": 32
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E7",
+      "tool": "get_run_history",
+      "args": {
+        "component": "ingest-payments",
+        "limit": 12
+      },
+      "kind": "run",
+      "component": "ingest-payments",
+      "ts": "2026-12-24T05:20:00Z",
+      "text": "run ingest-12240520 FAILED at 2026-12-24T05:20:00Z: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api",
+      "source_ref": "runs/ingest-payments.json",
+      "facts": {
+        "status": "FAILED",
+        "run_id": "ingest-12240520"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E8",
+      "tool": "get_run_history",
+      "args": {
+        "component": "ingest-payments",
+        "limit": 12
+      },
+      "kind": "run",
+      "component": "ingest-payments",
+      "ts": "2026-12-24T05:30:00Z",
+      "text": "run ingest-12240530 FAILED at 2026-12-24T05:30:00Z: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api",
+      "source_ref": "runs/ingest-payments.json",
+      "facts": {
+        "status": "FAILED",
+        "run_id": "ingest-12240530"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E9",
+      "tool": "get_run_history",
+      "args": {
+        "component": "ingest-payments",
+        "limit": 12
+      },
+      "kind": "run",
+      "component": "ingest-payments",
+      "ts": "2026-12-24T05:40:00Z",
+      "text": "run ingest-12240540 FAILED at 2026-12-24T05:40:00Z: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api",
+      "source_ref": "runs/ingest-payments.json",
+      "facts": {
+        "status": "FAILED",
+        "run_id": "ingest-12240540"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E10",
+      "tool": "get_run_history",
+      "args": {
+        "component": "ingest-payments",
+        "limit": 12
+      },
+      "kind": "run",
+      "component": "ingest-payments",
+      "ts": "2026-12-24T05:50:00Z",
+      "text": "run ingest-12240550 FAILED at 2026-12-24T05:50:00Z: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api",
+      "source_ref": "runs/ingest-payments.json",
+      "facts": {
+        "status": "FAILED",
+        "run_id": "ingest-12240550"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E11",
+      "tool": "get_run_history",
+      "args": {
+        "component": "ingest-payments",
+        "limit": 12
+      },
+      "kind": "run",
+      "component": "ingest-payments",
+      "ts": "2026-12-24T05:50:00Z",
+      "text": "ingest-payments: 7 of last 12 runs not successful; last success: 2026-12-24T04:45:00Z",
+      "source_ref": "runs/ingest-payments.json",
+      "facts": {
+        "failed": 7,
+        "total": 12,
+        "last_success": "2026-12-24T04:45:00Z",
+        "latest_status": "FAILED"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E12",
+      "tool": "get_metrics",
+      "args": {
+        "component": "ingest-payments"
+      },
+      "kind": "metric",
+      "component": "ingest-payments",
+      "ts": "2026-12-24T04:50:00Z",
+      "text": "metric http_429_count on ingest-payments: baseline 0.0count, peak 85.0count, latest 85.0count; anomalous (up) from 2026-12-24T04:50:00Z; STILL ABNORMAL at latest sample",
+      "source_ref": "metrics/ingest-payments.json#http_429_count",
+      "facts": {
+        "metric": "http_429_count",
+        "baseline": 0.0,
+        "last": 85.0,
+        "peak": 85.0,
+        "anomalous": true,
+        "anomaly_start": "2026-12-24T04:50:00Z",
+        "recovered": false,
+        "direction": "up"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E13",
+      "tool": "get_metrics",
+      "args": {
+        "component": "ingest-payments"
+      },
+      "kind": "metric",
+      "component": "ingest-payments",
+      "ts": "2026-12-24T04:50:00Z",
+      "text": "metric latency_p95_s on ingest-payments: baseline 1.1s, peak 8.5s, latest 8.5s; anomalous (up) from 2026-12-24T04:50:00Z; STILL ABNORMAL at latest sample",
+      "source_ref": "metrics/ingest-payments.json#latency_p95_s",
+      "facts": {
+        "metric": "latency_p95_s",
+        "baseline": 1.1,
+        "last": 8.5,
+        "peak": 8.5,
+        "anomalous": true,
+        "anomaly_start": "2026-12-24T04:50:00Z",
+        "recovered": false,
+        "direction": "up"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E14",
+      "tool": "get_metrics",
+      "args": {
+        "component": "ingest-payments"
+      },
+      "kind": "metric",
+      "component": "ingest-payments",
+      "ts": null,
+      "text": "no anomalies in metrics of ingest-payments: records_ingested, http_401_count",
+      "source_ref": "metrics/ingest-payments.json",
+      "facts": {
+        "normal": [
+          "records_ingested",
+          "http_401_count"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E15",
+      "tool": "search_logs",
+      "args": {
+        "component": "ingest-payments",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "ingest-payments",
+      "ts": "2026-12-24T03:35:00Z",
+      "text": "2026-12-24T03:35:00Z WARN ingest-payments: slow page fetch 2.2s (retry 1/3 succeeded)",
+      "source_ref": "logs/ingest-payments.log:12",
+      "facts": {
+        "count": 1,
+        "first_ts": "2026-12-24T03:35:00Z",
+        "last_ts": "2026-12-24T03:35:00Z",
+        "level": "WARN",
+        "line": 12
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E16",
+      "tool": "search_logs",
+      "args": {
+        "component": "ingest-payments",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "ingest-payments",
+      "ts": "2026-12-24T04:52:00Z",
+      "text": "2026-12-24T04:52:00Z ERROR ingest-payments: Upstream API throttling: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api (x4, first 2026-12-24T04:52:00Z, last 2026-12-24T05:42:00Z)",
+      "source_ref": "logs/ingest-payments.log:15",
+      "facts": {
+        "count": 4,
+        "first_ts": "2026-12-24T04:52:00Z",
+        "last_ts": "2026-12-24T05:42:00Z",
+        "level": "ERROR",
+        "line": 15
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E17",
+      "tool": "search_logs",
+      "args": {
+        "component": "ingest-payments",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "ingest-payments",
+      "ts": "2026-12-24T05:14:00Z",
+      "text": "2026-12-24T05:14:00Z WARN ingest-payments: GC pause 0.7s",
+      "source_ref": "logs/ingest-payments.log:18",
+      "facts": {
+        "count": 1,
+        "first_ts": "2026-12-24T05:14:00Z",
+        "last_ts": "2026-12-24T05:14:00Z",
+        "level": "WARN",
+        "line": 18
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E18",
+      "tool": "get_metrics",
+      "args": {
+        "component": "payments-gateway-api"
+      },
+      "kind": "metric",
+      "component": "payments-gateway-api",
+      "ts": null,
+      "text": "no anomalies in metrics of payments-gateway-api: availability_pct",
+      "source_ref": "metrics/payments-gateway-api.json",
+      "facts": {
+        "normal": [
+          "availability_pct"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E19",
+      "tool": "get_metrics",
+      "args": {
+        "component": "warehouse"
+      },
+      "kind": "metric",
+      "component": "warehouse",
+      "ts": null,
+      "text": "no anomalies in metrics of warehouse: error_rate_pct, query_latency_p95_s",
+      "source_ref": "metrics/warehouse.json",
+      "facts": {
+        "normal": [
+          "error_rate_pct",
+          "query_latency_p95_s"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E20",
+      "tool": "search_logs",
+      "args": {
+        "component": "warehouse",
+        "levels": [
+          "ERROR",
+          "WARN"
+        ],
+        "hours": 8
+      },
+      "kind": "log",
+      "component": "warehouse",
+      "ts": null,
+      "text": "No ERROR/WARN log lines for warehouse in the last 8h",
+      "source_ref": "logs/warehouse.log",
+      "facts": {
+        "empty": true
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E21",
+      "tool": "get_metrics",
+      "args": {
+        "component": "raw.payments"
+      },
+      "kind": "metric",
+      "component": "raw.payments",
+      "ts": "2026-12-24T05:00:00Z",
+      "text": "metric freshness_minutes on raw.payments: baseline 9.9min, peak 93.7min, latest 93.7min; anomalous (up) from 2026-12-24T05:00:00Z; STILL ABNORMAL at latest sample",
+      "source_ref": "metrics/raw.payments.json#freshness_minutes",
+      "facts": {
+        "metric": "freshness_minutes",
+        "baseline": 9.9,
+        "last": 93.7,
+        "peak": 93.7,
+        "anomalous": true,
+        "anomaly_start": "2026-12-24T05:00:00Z",
+        "recovered": false,
+        "direction": "up"
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E22",
+      "tool": "get_metrics",
+      "args": {
+        "component": "raw.payments"
+      },
+      "kind": "metric",
+      "component": "raw.payments",
+      "ts": "2026-12-24T06:00:00Z",
+      "text": "SLA VIOLATION: freshness_minutes on raw.payments is 93.7 min, SLA is 60 min",
+      "source_ref": "metrics/raw.payments.json#freshness_minutes",
+      "facts": {
+        "metric": "freshness_minutes",
+        "sla_breached": true,
+        "last": 93.7,
+        "sla": 60
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E23",
+      "tool": "get_metrics",
+      "args": {
+        "component": "transform-daily-revenue"
+      },
+      "kind": "metric",
+      "component": "transform-daily-revenue",
+      "ts": null,
+      "text": "no anomalies in metrics of transform-daily-revenue: duration_s",
+      "source_ref": "metrics/transform-daily-revenue.json",
+      "facts": {
+        "normal": [
+          "duration_s"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E24",
+      "tool": "get_metrics",
+      "args": {
+        "component": "mart.daily_revenue"
+      },
+      "kind": "metric",
+      "component": "mart.daily_revenue",
+      "ts": null,
+      "text": "no anomalies in metrics of mart.daily_revenue: freshness_minutes",
+      "source_ref": "metrics/mart.daily_revenue.json",
+      "facts": {
+        "normal": [
+          "freshness_minutes"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E25",
+      "tool": "get_metrics",
+      "args": {
+        "component": "revenue-dashboard"
+      },
+      "kind": "metric",
+      "component": "revenue-dashboard",
+      "ts": null,
+      "text": "no anomalies in metrics of revenue-dashboard: freshness_minutes, daily_revenue_usd",
+      "source_ref": "metrics/revenue-dashboard.json",
+      "facts": {
+        "normal": [
+          "freshness_minutes",
+          "daily_revenue_usd"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E26",
+      "tool": "get_metrics",
+      "args": {
+        "component": "finance-report"
+      },
+      "kind": "metric",
+      "component": "finance-report",
+      "ts": null,
+      "text": "no anomalies in metrics of finance-report: freshness_minutes",
+      "source_ref": "metrics/finance-report.json",
+      "facts": {
+        "normal": [
+          "freshness_minutes"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E27",
+      "tool": "get_config",
+      "args": {
+        "component": "ingest-payments"
+      },
+      "kind": "config",
+      "component": "ingest-payments",
+      "ts": null,
+      "text": "config of ingest-payments: runtime=dataflow; max_concurrency=32; secret_ref=payments-gateway-api-key; secret_version=7; secret_expires_at=2027-01-23T06:00:00Z [valid for another 43200 min]; retry_backoff_s=5",
+      "source_ref": "configs/ingest-payments.json",
+      "facts": {
+        "expired_fields": [],
+        "keys": [
+          "max_concurrency",
+          "retry_backoff_s",
+          "runtime",
+          "secret_expires_at",
+          "secret_ref",
+          "secret_version"
+        ]
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E28",
+      "tool": "get_service_health",
+      "args": {
+        "service": "payments-gateway-api"
+      },
+      "kind": "health",
+      "component": "payments-gateway-api",
+      "ts": null,
+      "text": "No provider/service incidents reported for payments-gateway-api",
+      "source_ref": "service_health.json",
+      "facts": {
+        "empty": true
+      },
+      "suspicious": false
+    },
+    {
+      "id": "E29",
+      "tool": "get_service_health",
+      "args": {
+        "service": "warehouse"
+      },
+      "kind": "health",
+      "component": "warehouse",
+      "ts": null,
+      "text": "No provider/service incidents reported for warehouse",
+      "source_ref": "service_health.json",
+      "facts": {
+        "empty": true
+      },
+      "suspicious": false
+    }
+  ],
+  "timeline": [
+    {
+      "ts": "2026-12-24T04:40:00Z",
+      "component": "ingest-payments",
+      "event": "CHG-204 [config] ingest-payments at 2026-12-24T04:40:00Z by d***@shopstream.io: Increase ingest-payments concurrency to speed up backfill (max_concurrency: 4 -> 32).",
+      "evidence": [
+        "E6"
+      ]
+    },
+    {
+      "ts": "2026-12-24T04:50:00Z",
+      "component": "ingest-payments",
+      "event": "metric http_429_count on ingest-payments: baseline 0.0count, peak 85.0count, latest 85.0count; anomalous (up) from 2026-12-24T04:50:00Z; STILL ABNORMAL at latest sample",
+      "evidence": [
+        "E12"
+      ]
+    },
+    {
+      "ts": "2026-12-24T04:50:00Z",
+      "component": "ingest-payments",
+      "event": "metric latency_p95_s on ingest-payments: baseline 1.1s, peak 8.5s, latest 8.5s; anomalous (up) from 2026-12-24T04:50:00Z; STILL ABNORMAL at latest sample",
+      "evidence": [
+        "E13"
+      ]
+    },
+    {
+      "ts": "2026-12-24T04:52:00Z",
+      "component": "ingest-payments",
+      "event": "2026-12-24T04:52:00Z ERROR ingest-payments: Upstream API throttling: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api (x4, first 2026-12-24T04:52:0",
+      "evidence": [
+        "E16"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:00:00Z",
+      "component": "raw.payments",
+      "event": "metric freshness_minutes on raw.payments: baseline 9.9min, peak 93.7min, latest 93.7min; anomalous (up) from 2026-12-24T05:00:00Z; STILL ABNORMAL at latest sample",
+      "evidence": [
+        "E21"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:20:00Z",
+      "component": "ingest-payments",
+      "event": "ALERT A1 [critical] High HTTP 429 rate on ingest-payments. ingest-payments is being rate limited by payments-gateway-api.",
+      "evidence": [
+        "E1"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:20:00Z",
+      "component": "ingest-payments",
+      "event": "run ingest-12240520 FAILED at 2026-12-24T05:20:00Z: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api",
+      "evidence": [
+        "E7"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:30:00Z",
+      "component": "ingest-payments",
+      "event": "run ingest-12240530 FAILED at 2026-12-24T05:30:00Z: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api",
+      "evidence": [
+        "E8"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:40:00Z",
+      "component": "ingest-payments",
+      "event": "run ingest-12240540 FAILED at 2026-12-24T05:40:00Z: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api",
+      "evidence": [
+        "E9"
+      ]
+    },
+    {
+      "ts": "2026-12-24T05:50:00Z",
+      "component": "ingest-payments",
+      "event": "run ingest-12240550 FAILED at 2026-12-24T05:50:00Z: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api",
+      "evidence": [
+        "E10"
+      ]
+    },
+    {
+      "ts": "2026-12-24T06:00:00Z",
+      "component": "raw.payments",
+      "event": "SLA VIOLATION: freshness_minutes on raw.payments is 93.7 min, SLA is 60 min",
+      "evidence": [
+        "E22"
+      ]
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "failure_class": "api_rate_limit_dependency",
+      "statement": "ingest-payments exceeds the request quota of its upstream API and is being throttled",
+      "component": "ingest-payments",
+      "source": "playbook",
+      "status": "supported",
+      "score": 1.0,
+      "supporting": [
+        "E1",
+        "E6",
+        "E7",
+        "E8",
+        "E9",
+        "E10",
+        "E12",
+        "E16"
+      ],
+      "refuting": [],
+      "linked_change": "CHG-204",
+      "captures": {},
+      "history": [
+        {
+          "round": 0,
+          "score": 0.3,
+          "status": "open",
+          "note": ""
+        },
+        {
+          "round": 1,
+          "score": 1.0,
+          "status": "supported",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "H2",
+      "failure_class": "unclassified",
+      "statement": "An unclassified failure at ingest-payments: Upstream API throttling: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api (x4, first 2026-12-24T04:52:00Z, last 2026-12-24T05:42:00Z)",
+      "component": "ingest-payments",
+      "source": "generic",
+      "status": "rejected",
+      "score": 0.24,
+      "supporting": [
+        "E6",
+        "E12"
+      ],
+      "refuting": [],
+      "linked_change": "CHG-204",
+      "captures": {
+        "first_error": "Upstream API throttling: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api (x4, first 2026-12-24T04:52:00Z, last 2026-12-24T05:42:00Z)"
+      },
+      "history": [
+        {
+          "round": 0,
+          "score": 0.45,
+          "status": "inconclusive",
+          "note": ""
+        },
+        {
+          "round": 1,
+          "score": 0.24,
+          "status": "rejected",
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "upstream_dependencies": [
+    "payments-gateway-api",
+    "warehouse"
+  ],
+  "downstream_dependencies": [
+    "raw.payments",
+    "transform-daily-revenue",
+    "mart.daily_revenue",
+    "revenue-dashboard",
+    "finance-report"
+  ],
+  "root_cause": "ingest-payments is throttled (HTTP 429) by its upstream API because its request rate exceeds the allowed quota. Change CHG-204 (Increase ingest-payments concurrency to speed up backfill (max_concurrency: 4 -> 32)) at 2026-12-24T04:40:00Z preceded the first failure.",
+  "root_cause_component": "ingest-payments",
+  "root_cause_change": "CHG-204",
+  "what_went_wrong": "ingest-payments: Upstream API throttling: HTTP 429 Too Many Requests: rate limit exceeded on payments-gateway-api (x4, first 2026-12-24T04:52:00Z, last 2026-12-24T05:42:00Z)",
+  "where_it_failed": "Failure first observed at ingest-payments (pipeline); originating component: ingest-payments",
+  "why_it_failed": "ingest-payments is throttled (HTTP 429) by its upstream API because its request rate exceeds the allowed quota. Change CHG-204 (Increase ingest-payments concurrency to speed up backfill (max_concurrency: 4 -> 32)) at 2026-12-24T04:40:00Z preceded the first failure.",
+  "how_it_propagated": "Propagation path: ingest-payments -> raw.payments. Downstream impact on: raw.payments.",
+  "causal_chain": [
+    {
+      "from_component": "ingest-payments",
+      "to_component": "raw.payments",
+      "relation": "feeds (failure/staleness propagates downstream)",
+      "evidence": [
+        "E21",
+        "E22"
+      ]
+    }
+  ],
+  "supporting_evidence_ids": [
+    "E1",
+    "E6",
+    "E7",
+    "E8",
+    "E9",
+    "E10",
+    "E12",
+    "E16"
+  ],
+  "confidence": 0.95,
+  "confidence_label": "high",
+  "confidence_rationale": [
+    "top hypothesis H1 (api_rate_limit_dependency) scored 1.00; runner-up 0.24 (margin 0.76)",
+    "supported by 8 evidence item(s) from 5 independent source type(s): alert, change, log, metric, run",
+    "temporal causality: change CHG-204 precedes the first failure signal"
+  ],
+  "missing_evidence": [],
+  "limitations": [
+    "Diagnosis is limited to evidence retrievable through the read-only tools; nothing was executed or modified.",
+    "Confidence is a heuristic over evidence quality (support/refutation weights, margin, source diversity, missing sources), not a calibrated probability.",
+    "Playbook signatures cover the registered failure classes; other classes fall back to the generic strategy."
+  ],
+  "assumptions": [
+    "Clocks across components are synchronised (UTC).",
+    "Change records (deploy/config/commit/IAM) are complete for the look-back window."
+  ],
+  "security_findings": [
+    "E3: 1 secret/PII value(s) redacted (email)",
+    "E4: 1 secret/PII value(s) redacted (email)",
+    "E5: 1 secret/PII value(s) redacted (email)",
+    "E6: 1 secret/PII value(s) redacted (email)"
+  ],
+  "executive_summary": "",
+  "usage": {
+    "investigation_seconds": 0.288,
+    "cpu_seconds": 0.141,
+    "peak_memory_mb": 0.56,
+    "model_invocations": 0,
+    "tool_calls": 17,
+    "tool_calls_denied": 0,
+    "tokens_input": 0,
+    "tokens_output": 0,
+    "external_api_calls": 0,
+    "rounds": 1,
+    "models_used": []
+  }
+}

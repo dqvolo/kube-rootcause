@@ -1,0 +1,79 @@
+{
+ "id": "api_rate_limit",
+ "failure_class": "api_rate_limit_dependency",
+ "title": "API rate limit or dependency throttling",
+ "description": "A dependency rejects calls because the client exceeds its quota or rate limit.",
+ "signatures": [
+  {
+   "regex": "(?i)(?:\\b429\\b|too many requests|rate[ -]?limit(?:ed)?|quota exceeded|RESOURCE_EXHAUSTED|throttl)",
+   "weight": 0.35
+  }
+ ],
+ "statement": "<<origin>> exceeds the request quota of its upstream API and is being throttled",
+ "root_cause_template": "<<origin>> is throttled (HTTP 429) by its upstream API because its request rate exceeds the allowed quota. <<change_fact>>",
+ "verify": [
+  {
+   "args": {
+    "hours": 48,
+    "component": "<<origin>>"
+   },
+   "reason": "Did a config change raise concurrency / request volume?",
+   "supports": [
+    {
+     "weight": 0.5,
+     "note": "request-volume setting was increased",
+     "regex": "(?i)(?:concurren|parallel|workers|threads|batch|rate|qps)[a-z_]*: [^\\n]*->"
+    }
+   ],
+   "id": "concurrency_changes",
+   "tool": "get_recent_changes"
+  },
+  {
+   "args": {
+    "component": "<<origin>>"
+   },
+   "reason": "Check 429 counters and request rate",
+   "supports": [
+    {
+     "weight": 0.25,
+     "note": "throttling metric anomalous",
+     "regex": "(?i)metric (?:http_429|throttl|request)[a-z_0-9]* on"
+    }
+   ],
+   "id": "throttle_metrics",
+   "tool": "get_metrics"
+  },
+  {
+   "args": {
+    "service": "<<comp>>"
+   },
+   "reason": "Rule out a provider outage",
+   "refutes": [
+    {
+     "weight": 0.3,
+     "note": "provider reports an incident",
+     "regex": "(?i)(?:degraded|outage|disruption|elevated)"
+    }
+   ],
+   "id": "upstream_health",
+   "tool": "get_service_health",
+   "foreach": "upstream_components"
+  }
+ ],
+ "remediation": {
+  "action": "Reduce request concurrency back under the quota and add backoff on 429",
+  "rollback": [
+   "Re-apply the higher concurrency after the quota is raised"
+  ],
+  "strategy": "revert_change",
+  "risks": [
+   "Lower concurrency lengthens ingestion time",
+   "Quota increase requests have lead time"
+  ],
+  "impact": "Throttling stops; ingestion catches up after backoff window.",
+  "validation": [
+   "Run with the restored setting and confirm 429 count returns to baseline",
+   "Check Retry-After honoured"
+  ]
+ }
+}
